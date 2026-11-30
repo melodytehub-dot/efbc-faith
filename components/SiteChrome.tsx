@@ -13,6 +13,8 @@ const navItems: { href: string; label: string }[] = [
   { href: "/sermons", label: "Sermons" },
   { href: "/live", label: "Live" },
   { href: "/ministries", label: "Ministries" },
+  { href: "/leadership", label: "Leadership" },
+  { href: "/members", label: "Members" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
@@ -25,6 +27,8 @@ const menuItems: { href: string; label: string }[] = [
   { href: "/sermons", label: "Sermons" },
   { href: "/live", label: "Live" },
   { href: "/ministries", label: "Ministries" },
+  { href: "/leadership", label: "Leadership" },
+  { href: "/members", label: "Member directory" },
   { href: "/prayer", label: "Prayer request" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
