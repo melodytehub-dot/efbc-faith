@@ -156,11 +156,13 @@ export function MinistriesList() {
 
   return (
     <ul className="ministry-grid">
-      {data.ministries.map((ministry) => (
+      {data.ministries.map((ministry) => {
+        const image = ministry.photoUrl ?? ministry.leaders.find((leader) => leader.photoUrl)?.photoUrl ?? null;
+        return (
         <li key={ministry.id} className="card ministry-card">
-          {ministry.photoUrl && (
+          {image && (
             <div className="ministry-photo">
-              <Photo url={ministry.photoUrl} alt="" />
+              <Photo url={image} alt="" />
             </div>
           )}
           <h3>{ministry.name}</h3>
@@ -168,7 +170,8 @@ export function MinistriesList() {
             <Icon name="phone" /> Call to ask
           </a>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }
