@@ -7,10 +7,11 @@ import { formatWhen, youtubeIdFromInput } from "@/lib/format";
 export type LiveState = { isLive: boolean; videoId: string | null };
 export type SermonState = { videoId: string; title: string; date: string | null } | null;
 
-type Notice = { type: "ok" | "error"; text: string };
-type Props = { onExpired: () => void };
+export type Notice = { type: "ok" | "error"; text: string };
+export type PanelProps = { onExpired: () => void };
+type Props = PanelProps;
 
-function errorText(err: unknown, onExpired: () => void) {
+export function errorText(err: unknown, onExpired: () => void) {
   if (err instanceof ApiError && err.status === 401) {
     onExpired();
     return "Your session has ended. Please sign in again.";
@@ -18,7 +19,7 @@ function errorText(err: unknown, onExpired: () => void) {
   return err instanceof Error ? err.message : "Something went wrong. Please try again.";
 }
 
-function NoticeBox({ notice }: { notice: Notice | null }) {
+export function NoticeBox({ notice }: { notice: Notice | null }) {
   if (!notice) return null;
   return (
     <p className={`notice ${notice.type === "ok" ? "notice-ok" : "notice-error"}`} role={notice.type === "ok" ? "status" : "alert"}>

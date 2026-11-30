@@ -538,3 +538,59 @@ mark { background: rgba(113, 174, 211, 0.35); color: inherit; border-radius: 4px
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- People: pastor, leaders, member directory ---------- */
+.pastor-card { display: grid; gap: 24px; align-items: center; }
+.pastor-photo { aspect-ratio: 1 / 1; border-radius: var(--radius); overflow: hidden; background: var(--surface); max-width: 320px; }
+.pastor-photo img, .person-photo img, .ministry-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pastor-photo .avatar, .person-photo .avatar { width: 100%; height: 100%; font-size: 2rem; }
+.pastor-card h2 { margin-top: 8px; }
+.pastor-bio { margin-top: 14px; color: var(--muted); max-width: 62ch; }
+@media (min-width: 720px) { .pastor-card { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); } }
+
+.people-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 18px 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.person-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.person-photo { aspect-ratio: 1 / 1; border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.person-text { display: grid; gap: 4px; }
+.person-text h3 { font-size: 1rem; }
+.person-text p { margin: 0; }
+.person-text a { color: var(--accent-hi); }
+@media (min-width: 900px) {
+  /* Two rows on larger screens; the list scrolls sideways when it runs long. */
+  .people-grid {
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, auto);
+    grid-template-columns: none;
+    grid-auto-columns: minmax(200px, 220px);
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scroll-snap-type: x proximity;
+  }
+  .people-grid > * { scroll-snap-align: start; }
+}
+
+.ministry-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 620px) { .ministry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .ministry-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ministry-card { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+.ministry-photo { aspect-ratio: 16 / 9; border-radius: var(--radius-sm); overflow: hidden; background: var(--surface); }
+
+/* ---------- Admin additions ---------- */
+.admin-temp { border-color: var(--accent); }
+.admin-temp h3 { margin-bottom: 6px; }
+.admin-temp-code { display: block; font-family: var(--mono); font-size: 1.15rem; padding: 12px 14px; margin: 12px 0; background: var(--bg-deep); border-radius: var(--radius-sm); overflow-wrap: anywhere; user-select: all; }
+.admin-photo-field { gap: 8px; }
+.admin-photo-preview { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.admin-photo-preview img { width: 96px; height: 96px; object-fit: cover; border-radius: var(--radius-sm); }
+.admin-row-with-photo { display: flex; align-items: center; gap: 12px; }
+.admin-ministry { display: grid; gap: 14px; }
+.admin-subrows { list-style: none; margin: 0; padding: 0 0 0 12px; border-left: 2px solid var(--line); display: grid; gap: 10px; }
+.admin-subform { padding-left: 12px; border-left: 2px solid var(--line); }
+.admin-subform h3 { margin: 0; }
+.admin-signout-link { margin-top: 16px; }
+.btn-danger { color: var(--live); }
+.admin-login-card { max-width: 420px; }

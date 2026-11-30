@@ -1,52 +1,25 @@
 /// <reference types="@cloudflare/workers-types" />
 
 // Cloudflare Worker: serves the static site and a small JSON API for live stream,
-// events, announcements, featured sermon, cover photos, and the admin dashboard.
+// events, announcements, featured sermon, photos, staff accounts, and the admin dashboard.
 
-export interface Env {
-  DB: D1Database;
-  MEDIA: R2Bucket;
-  ASSETS: Fetcher;
-  ADMIN_PASSWORD?: string;
-  SESSION_SECRET?: string;
-}
-
-const SESSION_COOKIE = "efbc_admin";
-const SESSION_MS = 12 * 60 * 60 * 1000;
-const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
-const IMAGE_TYPES: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
-
-type Json = Record<string, unknown>;
-
-function json(data: unknown, status = 200, headers: Record<string, string> = {}) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
-  });
-}
-
-function fail(message: string, status = 400) {
-  return json({ error: message }, status);
-}
-
-async function readJson(request: Request): Promise<Json | null> {
-  try {
-    const body = await request.json();
-    return body && typeof body === "object" && !Array.isArray(body) ? (body as Json) : null;
-  } catch {
-    return null;
-  }
-}
-
-function str(value: unknown, max: number): string | null {
-  if (typeof value !== "string") return null;
-  const trimmed = value.trim();
-  return trimmed.length <= max ? trimmed : null;
-}
+import { changePassword, clearSessionCookie, currentStaff, login } from "./auth";
+import { getPublicPeople, handlePeopleAdmin } from "./people";
+import { handleStaff } from "./staff";
+import {
+  COVER_KEY_RE,
+  IMAGE_TYPES,
+  MAX_UPLOAD_BYTES,
+  MEDIA_KEY_RE,
+  fail,
+  getSetting,
+  json,
+  readJson,
+  setSetting,
+  str,
+  type Env,
+  type Json,
+} from "./shared";
 
 // ---------- Time helpers (church is in Central Time) ----------
 
@@ -86,73 +59,9 @@ export function parseYouTubeId(input: string): string | null {
   return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
 }
 
-// ---------- Settings (key/value JSON) ----------
-
-async function getSetting<T>(db: D1Database, key: string): Promise<T | null> {
-  const row = await db.prepare("SELECT value FROM settings WHERE key = ?").bind(key).first<{ value: string }>();
-  return row ? (JSON.parse(row.value) as T) : null;
-}
-
-async function setSetting(db: D1Database, key: string, value: unknown) {
-  await db
-    .prepare(
-      "INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
-    )
-    .bind(key, JSON.stringify(value), new Date().toISOString())
-    .run();
-}
-
 type LiveSetting = { isLive: boolean; videoId: string | null };
 type AnnouncementSetting = { active: boolean; text: string; link: string | null };
 type SermonSetting = { videoId: string; title: string; date: string | null } | null;
-
-// ---------- Admin session ----------
-
-const encoder = new TextEncoder();
-
-async function hmacHex(secret: string, message: string): Promise<string> {
-  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sig = await crypto.subtle.sign("HMAC", key, encoder.encode(message));
-  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function safeEqual(a: string, b: string) {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-async function createSessionCookie(env: Env): Promise<string> {
-  const exp = Date.now() + SESSION_MS;
-  const sig = await hmacHex(env.SESSION_SECRET!, `admin:${exp}`);
-  return `${SESSION_COOKIE}=${exp}.${sig}; Path=/; Max-Age=${SESSION_MS / 1000}; HttpOnly; Secure; SameSite=Strict`;
-}
-
-function clearSessionCookie() {
-  return `${SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict`;
-}
-
-async function isAdmin(request: Request, env: Env): Promise<boolean> {
-  if (!env.SESSION_SECRET) return false;
-  const cookie = request.headers.get("cookie") || "";
-  const match = cookie.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([^;]+)`));
-  if (!match) return false;
-  const [exp, sig] = match[1].split(".");
-  if (!exp || !sig || Number(exp) < Date.now()) return false;
-  return safeEqual(sig, await hmacHex(env.SESSION_SECRET, `admin:${exp}`));
-}
-
-async function passwordMatches(given: string, expected: string) {
-  // Compare fixed-length digests so the check does not leak the password length.
-  const [a, b] = await Promise.all([
-    crypto.subtle.digest("SHA-256", encoder.encode(given)),
-    crypto.subtle.digest("SHA-256", encoder.encode(expected)),
-  ]);
-  const ha = [...new Uint8Array(a)].map((x) => x.toString(16).padStart(2, "0")).join("");
-  const hb = [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
-  return safeEqual(ha, hb) && given === expected;
-}
 
 // ---------- Events ----------
 
@@ -193,7 +102,7 @@ async function parseEventInput(body: Json) {
   if (endsAt && !DATETIME_RE.test(endsAt)) return { error: "The end time is not valid." };
   if (endsAt && endsAt < startsAt) return { error: "The end time must be after the start time." };
   if (location === null || description === null) return { error: "Location or description is too long." };
-  if (coverKey && !/^covers\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(coverKey)) return { error: "The cover photo is not valid." };
+  if (coverKey && !COVER_KEY_RE.test(coverKey)) return { error: "The cover photo is not valid." };
   return {
     value: {
       title,
@@ -237,9 +146,13 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     return json({ events: results.map(toEvent) });
   }
 
+  if (method === "GET" && pathname === "/api/people") {
+    return json(await getPublicPeople(db));
+  }
+
   if (method === "GET" && pathname.startsWith("/api/media/")) {
     const key = decodeURIComponent(pathname.slice("/api/media/".length));
-    if (!/^covers\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(key)) return fail("Not found", 404);
+    if (!MEDIA_KEY_RE.test(key)) return fail("Not found", 404);
     const object = await env.MEDIA.get(key);
     if (!object) return fail("Not found", 404);
     const headers = new Headers();
@@ -249,25 +162,29 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     return new Response(object.body, { headers });
   }
 
-  // Auth
-  if (method === "POST" && pathname === "/api/admin/login") {
-    if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) return fail("The admin login is not set up yet.", 503);
-    const body = await readJson(request);
-    const password = typeof body?.password === "string" ? body.password : "";
-    if (!password || !(await passwordMatches(password, env.ADMIN_PASSWORD))) {
-      return fail("That password is not correct.", 401);
-    }
-    return json({ ok: true }, 200, { "set-cookie": await createSessionCookie(env) });
-  }
-
+  // Sign in and out (no session needed)
+  if (method === "POST" && pathname === "/api/admin/login") return login(request, env);
   if (method === "POST" && pathname === "/api/admin/logout") {
     return json({ ok: true }, 200, { "set-cookie": clearSessionCookie() });
   }
 
   if (!pathname.startsWith("/api/admin/")) return fail("Not found", 404);
-  if (!(await isAdmin(request, env))) return fail("Please sign in to continue.", 401);
 
-  if (method === "GET" && pathname === "/api/admin/session") return json({ ok: true });
+  // Everything below needs a signed-in staff account
+  const me = await currentStaff(request, env);
+  if (!me) return fail("Please sign in to continue.", 401);
+
+  if (method === "GET" && pathname === "/api/admin/session") return json({ user: me });
+  if (method === "POST" && pathname === "/api/admin/password") return changePassword(request, env, me);
+
+  // Until a new password is chosen, nothing else is available
+  if (me.mustChangePassword) return fail("Choose a new password before continuing.", 403);
+
+  const staffResponse = await handleStaff(request, env, me, pathname, method);
+  if (staffResponse) return staffResponse;
+
+  const peopleResponse = await handlePeopleAdmin(request, env, pathname, method);
+  if (peopleResponse) return peopleResponse;
 
   // Live stream
   if (pathname === "/api/admin/live") {
@@ -344,7 +261,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     }
   }
 
-  // Cover photo upload
+  // Photo upload: event covers (default) or people (pastor, leaders, families)
   if (pathname === "/api/admin/media" && method === "POST") {
     const form = await request.formData().catch(() => null);
     const file = form?.get("file");
@@ -352,7 +269,8 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     const ext = IMAGE_TYPES[file.type];
     if (!ext) return fail("Please upload a JPG, PNG, or WebP photo.");
     if (file.size > MAX_UPLOAD_BYTES) return fail("That photo is larger than 8 MB. Please choose a smaller one.");
-    const key = `covers/${crypto.randomUUID()}.${ext}`;
+    const folder = form?.get("kind") === "person" ? "people" : "covers";
+    const key = `${folder}/${crypto.randomUUID()}.${ext}`;
     await env.MEDIA.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
     return json({ key, url: `/api/media/${key}` }, 201);
   }
@@ -367,7 +285,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       const text = body ? str(body.text, 240) : null;
       if (text === null) return fail("The announcement is too long (240 characters at most).");
       const link = body?.link ? str(body.link, 500) : null;
-      if (link && !/^(https?:\/\/|\/)/.test(link)) return fail("The link must start with https:// or /.");
+      if (link && !/^(https:\/\/|\/)/.test(link)) return fail("The link must start with https:// or /.");
       const active = body?.active === true;
       if (active && !text) return fail("Write the announcement text before showing it.");
       const next: AnnouncementSetting = { active, text: text || "", link: link || null };

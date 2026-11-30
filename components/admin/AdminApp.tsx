@@ -5,9 +5,11 @@ import { api, ApiError } from "@/lib/api";
 import { Icon } from "@/components/Icon";
 import { church } from "@/lib/church";
 import { formatWhen } from "@/lib/format";
-import { AnnouncementPanel, EventsPanel, LivePanel, SermonPanel, type LiveState, type SermonState } from "./AdminPanels";
+import { AnnouncementPanel, EventsPanel, LivePanel, SermonPanel, errorText, type LiveState, type SermonState } from "./AdminPanels";
+import { DirectoryPanel, MinistriesPanel, PastorPanel } from "./PeoplePanels";
+import { ChangePasswordForm, StaffPanel, type StaffUser } from "./StaffPanels";
 
-type Tab = "overview" | "live" | "events" | "sermon" | "announcement";
+type Tab = "overview" | "live" | "events" | "sermon" | "announcement" | "pastor" | "ministries" | "directory" | "staff" | "password";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -15,10 +17,15 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "events", label: "Events" },
   { id: "sermon", label: "Featured sermon" },
   { id: "announcement", label: "Announcement" },
+  { id: "pastor", label: "Pastor" },
+  { id: "ministries", label: "Ministries and leaders" },
+  { id: "directory", label: "Member directory" },
+  { id: "staff", label: "Staff accounts" },
 ];
 
 export function AdminApp() {
   const [status, setStatus] = useState<"checking" | "signed-out" | "signed-in">("checking");
+  const [me, setMe] = useState<StaffUser | null>(null);
   const [tab, setTab] = useState<Tab>("overview");
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -44,17 +51,25 @@ export function AdminApp() {
   }
 
   useEffect(() => {
-    api("/api/admin/session")
-      .then(() => setStatus("signed-in"))
+    api<{ user: StaffUser }>("/api/admin/session")
+      .then((data) => {
+        setMe(data.user);
+        setStatus("signed-in");
+      })
       .catch(() => setStatus("signed-out"));
   }, []);
 
-  const expire = useCallback(() => setStatus("signed-out"), []);
+  const expire = useCallback(() => {
+    setMe(null);
+    setStatus("signed-out");
+  }, []);
 
   async function signOut() {
     await api("/api/admin/logout", { method: "POST" }).catch(() => {});
+    setMe(null);
     setStatus("signed-out");
     setTab("overview");
+    setMenuOpen(false);
   }
 
   if (status === "checking") {
@@ -65,8 +80,26 @@ export function AdminApp() {
     );
   }
 
-  if (status === "signed-out") {
-    return <Login onSignedIn={() => setStatus("signed-in")} />;
+  if (status === "signed-out" || !me) {
+    return (
+      <Login
+        onSignedIn={(user) => {
+          setMe(user);
+          setStatus("signed-in");
+        }}
+      />
+    );
+  }
+
+  if (me.mustChangePassword) {
+    return (
+      <div className="admin-login">
+        <ChangePasswordForm forced onDone={(user) => setMe(user)} onExpired={expire} />
+        <button type="button" className="btn btn-ghost admin-signout-link" onClick={signOut}>
+          Sign out
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -111,6 +144,10 @@ export function AdminApp() {
             ))}
           </nav>
           <div className="admin-side-foot">
+            <p className="fine admin-side-user">{me.name}</p>
+            <button type="button" className="admin-nav-link" onClick={() => openSection("password")}>
+              Change password
+            </button>
             <a className="admin-nav-link" href="/">
               View website
             </a>
@@ -126,13 +163,21 @@ export function AdminApp() {
           {tab === "events" && <EventsPanel onExpired={expire} />}
           {tab === "sermon" && <SermonPanel onExpired={expire} />}
           {tab === "announcement" && <AnnouncementPanel onExpired={expire} />}
+          {tab === "pastor" && <PastorPanel onExpired={expire} />}
+          {tab === "ministries" && <MinistriesPanel onExpired={expire} />}
+          {tab === "directory" && <DirectoryPanel onExpired={expire} />}
+          {tab === "staff" && <StaffPanel onExpired={expire} />}
+          {tab === "password" && (
+            <ChangePasswordForm forced={false} onDone={(user) => { setMe(user); openSection("overview"); }} onCancel={() => openSection("overview")} onExpired={expire} />
+          )}
         </main>
       </div>
     </div>
   );
 }
 
-function Login({ onSignedIn }: { onSignedIn: () => void }) {
+function Login({ onSignedIn }: { onSignedIn: (user: StaffUser) => void }) {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -142,10 +187,10 @@ function Login({ onSignedIn }: { onSignedIn: () => void }) {
     setBusy(true);
     setError("");
     try {
-      await api("/api/admin/login", { body: { password } });
-      onSignedIn();
+      const data = await api<{ user: StaffUser }>("/api/admin/login", { body: { email, password } });
+      onSignedIn(data.user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setError(errorText(err, () => undefined));
       setBusy(false);
     }
   }
@@ -155,7 +200,10 @@ function Login({ onSignedIn }: { onSignedIn: () => void }) {
       <form className="admin-card admin-login-card" onSubmit={submit}>
         <img className="brand-logo brand-logo-lg admin-login-logo" src="/images/logo-full.png" alt={church.name} width={750} height={150} />
         <h1>Sign in</h1>
-        <p className="fine">Enter the admin password to manage the website.</p>
+        <div className="field">
+          <label htmlFor="admin-email">Email</label>
+          <input id="admin-email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
         <div className="field">
           <label htmlFor="admin-password">Password</label>
           <input
@@ -172,9 +220,10 @@ function Login({ onSignedIn }: { onSignedIn: () => void }) {
             {error}
           </p>
         )}
-        <button type="submit" className="btn btn-primary" disabled={busy || !password}>
+        <button type="submit" className="btn btn-primary" disabled={busy || !email || !password}>
           {busy ? "Signing in…" : "Sign in"}
         </button>
+        <p className="fine">Forgotten your password? Ask another administrator to reset it under Staff accounts.</p>
       </form>
     </div>
   );
@@ -247,6 +296,18 @@ function Overview({ onOpen, onExpired }: { onOpen: (tab: Tab) => void; onExpired
           <strong>{summary.sermon ? summary.sermon.title : "Default video"}</strong>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => onOpen("sermon")}>
             Change featured sermon
+          </button>
+        </div>
+        <div className="card admin-stat">
+          <span className="admin-stat-label">Ministries and leaders</span>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => onOpen("ministries")}>
+            Manage ministries
+          </button>
+        </div>
+        <div className="card admin-stat">
+          <span className="admin-stat-label">Staff accounts</span>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => onOpen("staff")}>
+            Manage staff accounts
           </button>
         </div>
       </div>
