@@ -61,7 +61,7 @@ export function LiveStream() {
         </div>
       </div>
       <section className="section" style={{ paddingTop: 28 }}>
-        <div className="btn-row">
+        <div className="btn-row btn-pair">
           <a className="btn btn-primary" href="/sermons">
             Past sermons
           </a>

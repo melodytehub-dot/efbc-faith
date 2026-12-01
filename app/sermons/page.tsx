@@ -18,7 +18,7 @@ export default function SermonsPage() {
       <FeaturedSermon />
 
       <section className="section" style={{ paddingTop: 28 }}>
-        <div className="btn-row">
+        <div className="btn-row btn-pair">
           <a className="btn btn-primary" href={church.youtubeChannelUrl} target="_blank" rel="noopener noreferrer">
             <Icon name="play" /> All sermons on YouTube
           </a>

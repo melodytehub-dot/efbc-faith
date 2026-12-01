@@ -70,7 +70,7 @@ export default function Home() {
           <p className="muted">
             &ldquo;He heals the brokenhearted and binds up their wounds.&rdquo; Psalm 147:3
           </p>
-          <div className="btn-row" style={{ marginTop: 22 }}>
+          <div className="btn-row btn-pair" style={{ marginTop: 22 }}>
             <Link href="/about" className="btn btn-ghost">
               About our church
             </Link>

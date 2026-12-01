@@ -67,7 +67,7 @@ export function SongDetail({
         {body}
       </article>
 
-      <nav className="btn-row" aria-label="Browse" style={{ justifyContent: "space-between", margin: "28px 0 0" }}>
+      <nav className="btn-row btn-pair" aria-label="Browse" style={{ justifyContent: "space-between", margin: "28px 0 0" }}>
         {prev ? (
           <Link href={`/${kind}/${prev.number}`} className="btn btn-ghost btn-sm">
             <Icon name="chevron-left" /> {prev.number}. {prev.title}

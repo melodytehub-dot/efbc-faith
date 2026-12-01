@@ -84,7 +84,7 @@ export default function AboutPage() {
       </section>
 
       <section className="section" style={{ paddingBottom: 8 }}>
-        <div className="btn-row">
+        <div className="btn-row btn-pair">
           <a className="btn btn-primary" href="/contact/">
             Contact the church
           </a>

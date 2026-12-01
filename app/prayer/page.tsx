@@ -20,12 +20,14 @@ export default function PrayerPage() {
         <p className="muted">
           Call the church office and we will pray with you.
         </p>
-        <a className="btn btn-primary" href={`tel:${church.phoneLinks[0]}`}>
-          <Icon name="phone" /> {church.phones[0]}
-        </a>
-        <a className="btn btn-ghost" href={`tel:${church.phoneLinks[1]}`}>
-          <Icon name="phone" /> {church.phones[1]}
-        </a>
+        <div className="btn-row btn-pair">
+          <a className="btn btn-primary" href={`tel:${church.phoneLinks[0]}`}>
+            <Icon name="phone" /> {church.phones[0]}
+          </a>
+          <a className="btn btn-ghost" href={`tel:${church.phoneLinks[1]}`}>
+            <Icon name="phone" /> {church.phones[1]}
+          </a>
+        </div>
       </div>
     </div>
   );
