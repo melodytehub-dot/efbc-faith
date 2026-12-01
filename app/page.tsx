@@ -97,23 +97,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section reveal" aria-label="At a glance">
-        <div className="stat-row">
-          <div className="stat">
-            <b>514</b>
-            <span>Hymns</span>
-          </div>
-          <div className="stat">
-            <b>51</b>
-            <span>Readings</span>
-          </div>
-          <div className="stat">
-            <b>66</b>
-            <span>Books of the Bible</span>
-          </div>
-        </div>
-      </section>
-
       <section className="section reveal">
         <div className="section-head">
           <div>
