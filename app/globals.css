@@ -508,7 +508,6 @@ mark { background: rgba(113, 174, 211, 0.35); color: inherit; border-radius: 4px
 .quiz-progress { display: grid; gap: 10px; font-size: 14px; color: var(--muted); }
 .quiz-bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .quiz-bar span { display: block; height: 100%; background: var(--accent); transition: width 0.3s ease; }
-.quiz-verse { margin: 0; padding: 16px 18px; border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: var(--surface-2); color: var(--text); font-size: 17px; line-height: 1.65; }
 .quiz-question { margin: 0; font-size: 20px; line-height: 1.35; color: var(--text); }
 .quiz-options { display: grid; gap: 10px; }
 .quiz-option {

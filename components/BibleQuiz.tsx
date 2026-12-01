@@ -3,13 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-type BankQuestion = {
-  t: "book" | "chapter" | "next" | "count";
-  v?: string;
-  b?: string;
-  a: string;
-  o: string[];
-};
+type BankQuestion = { q: string; a: string; o: string[] };
 
 type RoundItem = { question: BankQuestion; choices: string[] };
 
@@ -42,7 +36,8 @@ function buildRound(bank: BankQuestion[]): RoundItem[] {
   if (pool.length < ROUND_SIZE) pool = bank.map((_, i) => i);
   const picked = shuffle(pool).slice(0, ROUND_SIZE);
   try {
-    window.localStorage.setItem(RECENT_KEY, JSON.stringify([...picked, ...previous].slice(0, 800)));
+    const keep = Math.max(0, bank.length - ROUND_SIZE);
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify([...picked, ...previous].slice(0, keep)));
   } catch {
     // Storage can be unavailable; questions will still be random.
   }
@@ -50,19 +45,6 @@ function buildRound(bank: BankQuestion[]): RoundItem[] {
     question: bank[i],
     choices: shuffle([bank[i].a, ...bank[i].o]),
   }));
-}
-
-function promptFor(question: BankQuestion): string {
-  switch (question.t) {
-    case "book":
-      return "Which book of the Bible is this verse from?";
-    case "chapter":
-      return `Which chapter of ${question.b} is this verse from?`;
-    case "next":
-      return `Which book comes right after ${question.b}?`;
-    case "count":
-      return `How many chapters does ${question.b} have?`;
-  }
 }
 
 export function BibleQuiz() {
@@ -114,7 +96,7 @@ export function BibleQuiz() {
     return (
       <div className="quiz-card quiz-intro">
         <p>
-          Answer {ROUND_SIZE} questions, one at a time. Each round uses different questions and answers are
+          Answer {ROUND_SIZE} questions, one at a time. Each round uses different questions and the answers are
           shuffled.
         </p>
         <button type="button" className="btn btn-primary" onClick={startRound}>
@@ -173,8 +155,7 @@ export function BibleQuiz() {
         </div>
       </div>
 
-      {question.v && <blockquote className="quiz-verse" lang="cnh">{question.v}</blockquote>}
-      <h2 className="quiz-question">{promptFor(question)}</h2>
+      <h2 className="quiz-question">{question.q}</h2>
 
       <div className="quiz-options">
         {choices.map((choice) => {
