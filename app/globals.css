@@ -109,6 +109,22 @@ main { display: block; }
 }
 .nav a:hover { color: var(--text); background: var(--surface-2); }
 .nav a[aria-current="page"] { color: var(--text); background: rgba(113, 174, 211, 0.18); }
+.nav-drop { position: relative; }
+.nav-drop-btn {
+  display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px; border: 0; border-radius: 999px;
+  background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer;
+}
+.nav-drop-btn .ic { width: 16px; height: 16px; transition: transform 0.2s ease; }
+.nav-drop-btn[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.nav-drop-btn:hover, .nav-drop-btn[aria-expanded="true"] { color: var(--text); background: var(--surface-2); }
+.nav-drop-btn[data-active] { color: var(--text); background: rgba(113, 174, 211, 0.18); }
+.nav-drop-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; min-width: 200px; padding: 6px;
+  display: grid; gap: 2px; background: #0a0e14; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+}
+.nav-drop-menu a { display: block; padding: 10px 12px; border-radius: 10px; color: var(--muted); font-size: 14px; text-decoration: none; white-space: nowrap; }
+.nav-drop-menu a:hover { color: var(--text); background: var(--surface-2); }
+.nav-drop-menu a[aria-current="page"] { color: var(--text); background: rgba(113, 174, 211, 0.18); }
 .top-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .topbar .top-give { display: none; }
 .menu-btn {

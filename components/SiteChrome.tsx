@@ -2,19 +2,26 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Icon, type IconName } from "./Icon";
 import { church } from "@/lib/church";
 
-const navItems: { href: string; label: string }[] = [
+const navStart: { href: string; label: string }[] = [
   { href: "/", label: "Home" },
   { href: "/bible", label: "Bible" },
   { href: "/hymns", label: "Hymns" },
   { href: "/sermons", label: "Sermons" },
   { href: "/live", label: "Live" },
+  { href: "/events", label: "Events" },
+];
+
+const churchItems: { href: string; label: string }[] = [
   { href: "/ministries", label: "Ministries" },
   { href: "/leadership", label: "Leadership" },
   { href: "/members", label: "Members" },
+];
+
+const navEnd: { href: string; label: string }[] = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
@@ -26,6 +33,7 @@ const menuItems: { href: string; label: string }[] = [
   { href: "/readings", label: "Readings" },
   { href: "/sermons", label: "Sermons" },
   { href: "/live", label: "Live" },
+  { href: "/events", label: "Events" },
   { href: "/ministries", label: "Ministries" },
   { href: "/leadership", label: "Leadership" },
   { href: "/members", label: "Member directory" },
@@ -59,6 +67,56 @@ function Logo({ size = "sm" }: { size?: "sm" | "lg" }) {
   );
 }
 
+function NavDropdown({ label, items, pathname }: { label: string; items: { href: string; label: string }[]; pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const active = items.some((item) => isActive(pathname, item.href));
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="nav-drop" ref={ref}>
+      <button
+        type="button"
+        className="nav-drop-btn"
+        aria-expanded={open}
+        data-active={active || undefined}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {label}
+        <Icon name="chevron-down" />
+      </button>
+      {open && (
+        <div className="nav-drop-menu">
+          {items.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive(pathname, item.href) ? "page" : undefined}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function SiteHeader() {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
@@ -86,7 +144,17 @@ export function SiteHeader() {
           <Logo />
         </Link>
         <nav className="nav" aria-label="Main">
-          {navItems.map((item) => (
+          {navStart.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive(pathname, item.href) ? "page" : undefined}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <NavDropdown label="Church" items={churchItems} pathname={pathname} />
+          {navEnd.map((item) => (
             <Link
               key={item.href}
               href={item.href}
