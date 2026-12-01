@@ -9,6 +9,8 @@ export const MARITAL_STATUSES = ["Single", "Married", "Divorced", "Widowed", "Re
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_FAMILY = 8;
+const MAX_SIGNATURE = 200_000;
+const SIGNATURE_RE = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
 
 export type Application = {
   fullName: string;
@@ -28,7 +30,7 @@ export type Application = {
   baptismDate: string | null;
   wishToBeBaptized: "yes" | "no" | null;
   serveInterests: string;
-  signature: string;
+  signature: string; // PNG data URL drawn on the form
   signedOn: string;
 };
 
@@ -58,11 +60,14 @@ export function parseApplication(body: Json): Parsed {
   const baptismDate = optionalText(body.baptismDate, 40);
   const wishToBeBaptized = body.wishToBeBaptized === "yes" || body.wishToBeBaptized === "no" ? body.wishToBeBaptized : null;
   const serveInterests = str(body.serveInterests ?? "", 1000);
-  const signature = str(body.signature ?? "", 120);
+  const signature = typeof body.signature === "string" ? body.signature : "";
   const signedOn = typeof body.signedOn === "string" ? body.signedOn : "";
 
-  if (!fullName || !DATE_RE.test(dateOfBirth) || !homePhone || !address || !city || !postalCode || !occupation || !testimony || !serveInterests || !signature || !DATE_RE.test(signedOn)) {
+  if (!fullName || !DATE_RE.test(dateOfBirth) || !homePhone || !address || !city || !postalCode || !occupation || !testimony || !serveInterests || !DATE_RE.test(signedOn)) {
     return { error: need };
+  }
+  if (!SIGNATURE_RE.test(signature) || signature.length > MAX_SIGNATURE) {
+    return { error: "Please sign in the signature box." };
   }
   if (!MARITAL_STATUSES.includes(maritalStatus as never)) return { error: "Choose a marital status." };
   if (workPhone === undefined || cellPhone === undefined || previousChurch === undefined || baptismDate === undefined) {

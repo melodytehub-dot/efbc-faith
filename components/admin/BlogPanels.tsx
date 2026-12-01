@@ -314,7 +314,7 @@ export function MembershipPanel({ onExpired }: PanelProps) {
               ["Baptized on", a.baptismDate],
               ["Wishes to be baptized", a.baptismDate ? null : a.wishToBeBaptized === "yes" ? "Yes" : a.wishToBeBaptized === "no" ? "No" : null],
               ["Would like to serve", a.serveInterests],
-              ["Signed", `${a.signature}, ${formatDay(a.signedOn)}`],
+              ["Signed on", formatDay(a.signedOn)],
             ];
             const family = a.family.filter((f) => f.name || f.relationship || f.birthdate);
             return (
@@ -340,6 +340,10 @@ export function MembershipPanel({ onExpired }: PanelProps) {
                           </div>
                         ))}
                     </dl>
+                    <div className="admin-sig-block">
+                      <p className="fine">Signature</p>
+                      {a.signature && <img className="admin-sig" src={a.signature} alt={`Signature of ${item.fullName}`} />}
+                    </div>
                     {family.length > 0 && (
                       <>
                         <h3 className="admin-subtitle">Family members</h3>

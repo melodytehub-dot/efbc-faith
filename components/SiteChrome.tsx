@@ -112,10 +112,25 @@ function Logo({ size = "sm" }: { size?: "sm" | "lg" }) {
   );
 }
 
+// Keeps a menu mounted long enough to play its close animation.
+function usePresence(open: boolean, ms = 170) {
+  const [mounted, setMounted] = useState(open);
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      return;
+    }
+    const timer = setTimeout(() => setMounted(false), ms);
+    return () => clearTimeout(timer);
+  }, [open, ms]);
+  return open || mounted;
+}
+
 function NavDropdown({ label, items, pathname }: { label: string; items: { href: string; label: string }[]; pathname: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const active = items.some((item) => isActive(pathname, item.href));
+  const present = usePresence(open);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -145,8 +160,8 @@ function NavDropdown({ label, items, pathname }: { label: string; items: { href:
         {label}
         <Icon name="chevron-down" />
       </button>
-      {open && (
-        <div className="nav-drop-menu">
+      {present && (
+        <div className="nav-drop-menu" data-state={open ? "open" : "closed"}>
           {items.map((item) => (
             <Link
               key={item.href}
@@ -165,6 +180,7 @@ function NavDropdown({ label, items, pathname }: { label: string; items: { href:
 function DrawerGroup({ label, items, pathname, index }: { label: string; items: NavItem[]; pathname: string; index: number }) {
   const active = items.some((item) => isActive(pathname, item.href));
   const [open, setOpen] = useState(active);
+  const present = usePresence(open);
 
   useEffect(() => {
     if (active) setOpen(true);
@@ -176,8 +192,8 @@ function DrawerGroup({ label, items, pathname, index }: { label: string; items: 
         {label}
         <Icon name="chevron-down" />
       </button>
-      {open && (
-        <div className="drawer-sub">
+      {present && (
+        <div className="drawer-sub" data-state={open ? "open" : "closed"}>
           {items.map((item) => (
             <Link key={item.href} href={item.href} aria-current={isActive(pathname, item.href) ? "page" : undefined}>
               {item.label}

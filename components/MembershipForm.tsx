@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { SignaturePad } from "./SignaturePad";
 import { api, ApiError } from "@/lib/api";
 import { church } from "@/lib/church";
 
@@ -13,12 +14,20 @@ const emptyRow = (): Family => ({ name: "", relationship: "", birthdate: "" });
 
 export function MembershipForm() {
   const [values, setValues] = useState<Record<string, string>>({});
-  const [family, setFamily] = useState<Family[]>(() => Array.from({ length: FAMILY_ROWS }, emptyRow));
+  const [family, setFamily] = useState<Family[]>(() => [emptyRow()]);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const set = (key: string) => (e: { target: { value: string } }) => setValues((v) => ({ ...v, [key]: e.target.value }));
+
+  function addRow() {
+    setFamily((rows) => (rows.length < FAMILY_ROWS ? [...rows, emptyRow()] : rows));
+  }
+
+  function removeRow(index: number) {
+    setFamily((rows) => rows.filter((_, i) => i !== index));
+  }
 
   function setRow(index: number, key: keyof Family, value: string) {
     setFamily((rows) => rows.map((row, i) => (i === index ? { ...row, [key]: value } : row)));
@@ -160,28 +169,40 @@ export function MembershipForm() {
             <span>Birthdate</span>
           </div>
           {family.map((row, i) => (
-            <div key={i} className="mf-family-row">
-              <div className="field">
-                <label htmlFor={`mf-fam-name-${i}`} className="mf-mobile-label">
-                  Family Members
-                </label>
-                <input id={`mf-fam-name-${i}`} value={row.name} onChange={(e) => setRow(i, "name", e.target.value)} />
+            <div key={i} className="mf-family-item">
+              <div className="mf-family-row">
+                <div className="field">
+                  <label htmlFor={`mf-fam-name-${i}`} className="mf-mobile-label">
+                    Name
+                  </label>
+                  <input id={`mf-fam-name-${i}`} value={row.name} onChange={(e) => setRow(i, "name", e.target.value)} />
+                </div>
+                <div className="field">
+                  <label htmlFor={`mf-fam-rel-${i}`} className="mf-mobile-label">
+                    Relationship
+                  </label>
+                  <input id={`mf-fam-rel-${i}`} value={row.relationship} onChange={(e) => setRow(i, "relationship", e.target.value)} />
+                </div>
+                <div className="field">
+                  <label htmlFor={`mf-fam-date-${i}`} className="mf-mobile-label">
+                    Birthdate
+                  </label>
+                  <input id={`mf-fam-date-${i}`} type="date" value={row.birthdate} onChange={(e) => setRow(i, "birthdate", e.target.value)} />
+                </div>
               </div>
-              <div className="field">
-                <label htmlFor={`mf-fam-rel-${i}`} className="mf-mobile-label">
-                  Relationship
-                </label>
-                <input id={`mf-fam-rel-${i}`} value={row.relationship} onChange={(e) => setRow(i, "relationship", e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor={`mf-fam-date-${i}`} className="mf-mobile-label">
-                  Birthdate
-                </label>
-                <input id={`mf-fam-date-${i}`} type="date" value={row.birthdate} onChange={(e) => setRow(i, "birthdate", e.target.value)} />
-              </div>
+              {i > 0 && (
+                <button type="button" className="btn btn-ghost btn-sm mf-remove" onClick={() => removeRow(i)} aria-label={`Remove family member ${i + 1}`}>
+                  Remove
+                </button>
+              )}
             </div>
           ))}
         </div>
+        {family.length < FAMILY_ROWS && (
+          <button type="button" className="btn btn-ghost btn-sm mf-add" onClick={addRow}>
+            Add another family member
+          </button>
+        )}
       </fieldset>
 
       <fieldset className="mf-group">
@@ -223,8 +244,7 @@ export function MembershipForm() {
 
       <div className="mf-grid">
         <div className="field mf-wide">
-          <label htmlFor="mf-signature">Signature (type your full name)</label>
-          <input id="mf-signature" autoComplete="name" required value={values.signature ?? ""} onChange={set("signature")} />
+          <SignaturePad id="mf-signature" onChange={(dataUrl) => setValues((v) => ({ ...v, signature: dataUrl }))} />
         </div>
         <div className="field">
           <label htmlFor="mf-signed">Date</label>
