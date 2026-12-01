@@ -48,10 +48,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 ::selection { background: rgba(113, 174, 211, 0.32); }
 
 .skip {
-  position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink);
-  padding: 10px 14px; border-radius: 10px; z-index: 100;
+  position: absolute; left: 12px; top: 8px; background: var(--accent); color: var(--accent-ink);
+  padding: 10px 14px; border-radius: 10px; z-index: 100; transform: translateY(-200%);
 }
-.skip:focus { left: 12px; }
+.skip:focus { transform: none; }
 
 .wrap { width: min(100% - 40px, var(--max)); margin-inline: auto; }
 main { display: block; }
@@ -182,14 +182,14 @@ main { display: block; }
   position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60;
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
   padding: 8px; border-radius: 22px;
-  background: rgba(14, 18, 24, 0.6);
+  background: rgba(14, 18, 24, 0.85);
   border: 1px solid var(--line-strong);
   backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%);
   box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 .tabbar a {
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0;
-  text-decoration: none; color: var(--dim); font-size: 11px; border-radius: 14px;
+  text-decoration: none; color: var(--muted); font-size: 11px; border-radius: 14px;
 }
 .tabbar a[aria-current="page"] { color: var(--text); }
 .tabbar a[aria-current="page"] .tab-ic { background: rgba(113, 174, 211, 0.25); color: var(--accent-hi); }
@@ -475,7 +475,8 @@ mark { background: rgba(113, 174, 211, 0.35); color: inherit; border-radius: 4px
 @media (min-width: 720px) { .footer-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); } }
 .footer h4 { margin: 0 0 14px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
 .footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-.footer a { color: var(--muted); text-decoration: none; font-size: 15px; transition: color 0.2s; }
+.footer a { color: var(--muted); text-decoration: none; font-size: 15px; }
+@media (max-width: 599px) { .footer ul a { display: inline-flex; align-items: center; min-height: 44px; } }
 .footer a:hover { color: var(--text); }
 .footer-bottom { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
