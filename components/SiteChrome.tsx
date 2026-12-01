@@ -61,8 +61,8 @@ function Logo({ size = "sm" }: { size?: "sm" | "lg" }) {
       className={`brand-logo brand-logo-${size}`}
       src="/images/logo-full.png"
       alt={church.name}
-      width={750}
-      height={150}
+      width={1500}
+      height={508}
     />
   );
 }
