@@ -24,7 +24,7 @@ export default function Home() {
             Experience God&apos;s love and grace, uniting you through hope and healing. Come as you
             are, and leave with hope.
           </p>
-          <div className="btn-row">
+          <div className="btn-row btn-pair">
             <Link href="/live" className="btn btn-primary">
               <Icon name="play" /> Watch live
             </Link>
@@ -133,7 +133,7 @@ export default function Home() {
               </span>
             </div>
           </div>
-          <div className="btn-row">
+          <div className="btn-row btn-pair">
             <a className="btn btn-primary btn-sm" href={`tel:${church.phoneLinks[0]}`}>
               <Icon name="phone" /> Call the church
             </a>
