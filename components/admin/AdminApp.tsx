@@ -5,7 +5,7 @@ import { api, ApiError } from "@/lib/api";
 import { Icon } from "@/components/Icon";
 import { church } from "@/lib/church";
 import { formatWhen } from "@/lib/format";
-import { AnnouncementPanel, EventsPanel, LivePanel, SermonPanel, errorText, type LiveState, type SermonState } from "./AdminPanels";
+import { AnnouncementPanel, EventsPanel, LivePanel, SermonPanel, type LiveState, type SermonState } from "./AdminPanels";
 import { DirectoryPanel, MinistriesPanel, PastorPanel } from "./PeoplePanels";
 import { ChangePasswordForm, StaffPanel, type StaffUser } from "./StaffPanels";
 
@@ -190,7 +190,7 @@ function Login({ onSignedIn }: { onSignedIn: (user: StaffUser) => void }) {
       const data = await api<{ user: StaffUser }>("/api/admin/login", { body: { email, password } });
       onSignedIn(data.user);
     } catch (err) {
-      setError(errorText(err, () => undefined));
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setBusy(false);
     }
   }
