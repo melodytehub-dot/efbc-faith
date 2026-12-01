@@ -21,7 +21,8 @@ export default function Home() {
           <Greeting />
           <h1>Hope in Jesus Christ</h1>
           <p>
-            Services are in English and Chin. Everyone is welcome.
+            Experience God&apos;s love and grace, uniting you through hope and healing. Come as you
+            are, and leave with hope.
           </p>
           <div className="btn-row btn-pair">
             <Link href="/live" className="btn btn-primary">
