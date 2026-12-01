@@ -4,12 +4,12 @@ import { Icon, type IconName } from "@/components/Icon";
 import { church, verseOfTheDay } from "@/lib/church";
 
 const tiles: { href: string; label: string; sub: string; icon: IconName; live?: boolean }[] = [
-  { href: "/bible", label: "Bible", sub: "Hakha Chin, full text", icon: "book" },
+  { href: "/bible", label: "Bible", sub: "Read and search", icon: "book" },
   { href: "/prayer", label: "Prayer", sub: "Send a request", icon: "pray" },
   { href: "/about", label: "Church", sub: "Mission and leaders", icon: "church" },
-  { href: "/ministries", label: "Community", sub: "Seven ministries", icon: "community" },
-  { href: "/live", label: "Live Stream", sub: "Watch on YouTube", icon: "live", live: true },
-  { href: "/more", label: "More", sub: "Hymns, giving, contact", icon: "more" },
+  { href: "/ministries", label: "Ministries", sub: "Groups and their leaders", icon: "community" },
+  { href: "/live", label: "Live stream", sub: "Watch on YouTube", icon: "live", live: true },
+  { href: "/more", label: "More", sub: "Hymns, events, giving", icon: "more" },
 ];
 
 export default function Home() {
@@ -21,8 +21,7 @@ export default function Home() {
           <Greeting />
           <h1>Hope in Jesus Christ</h1>
           <p>
-            Experience God&apos;s love and grace, uniting you through hope and healing. Come as you
-            are, and leave with hope.
+            Services are in English and Chin. Everyone is welcome.
           </p>
           <div className="btn-row btn-pair">
             <Link href="/live" className="btn btn-primary">
@@ -63,12 +62,10 @@ export default function Home() {
 
       <section className="section welcome-band reveal">
         <div className="stack">
-          <span className="eyebrow">Welcome to EFBC</span>
-          <h2>Experience God&apos;s love and grace</h2>
+          <h2>Welcome to our church family</h2>
           <p className="lede">
-            At Emmanuel Farm Baptist Church, we believe that God&apos;s love is the foundation, and
-            His grace is the invitation to a life transformed. In a world filled with brokenness, we
-            gather to be united through hope and healing, anchored in the truth of Jesus Christ.
+            We are a Burmese Chin church in Star City, Arkansas. Whether you are visiting for the first
+            time or have been with us for years, you are welcome here.
           </p>
           <p className="muted">
             &ldquo;He heals the brokenhearted and binds up their wounds.&rdquo; Psalm 147:3
@@ -91,15 +88,15 @@ export default function Home() {
         <div className="stat-row">
           <div className="stat">
             <b>514</b>
-            <span>Hymns in Hakha Chin</span>
+            <span>Hymns</span>
           </div>
           <div className="stat">
             <b>51</b>
-            <span>Readings in Hakha Chin</span>
+            <span>Readings</span>
           </div>
           <div className="stat">
             <b>66</b>
-            <span>Books of the Bible in Chin</span>
+            <span>Books of the Bible</span>
           </div>
         </div>
       </section>
@@ -107,11 +104,9 @@ export default function Home() {
       <section className="section reveal">
         <div className="section-head">
           <div>
-            <span className="eyebrow">Our mission</span>
-            <h2 style={{ marginTop: 14 }}>Speaking the truth in love</h2>
+            <h2>Our mission</h2>
             <p>
-              We gather to worship God, glorify His name, and grow together in spiritual maturity,
-              as Burmese Chin believers.
+              We gather to worship God and grow together in faith as Burmese Chin believers.
             </p>
           </div>
           <Link href="/about" className="btn btn-ghost">
@@ -134,10 +129,10 @@ export default function Home() {
             </div>
           </div>
           <div className="btn-row btn-pair">
-            <a className="btn btn-primary btn-sm" href={`tel:${church.phoneLinks[0]}`}>
-              <Icon name="phone" /> Call the church
+            <a className="btn btn-primary" href={`tel:${church.phoneLinks[0]}`}>
+              <Icon name="phone" /> Call us
             </a>
-            <a className="btn btn-ghost btn-sm" href="/contact/">
+            <a className="btn btn-ghost" href="/contact/">
               <Icon name="mail" /> Contact us
             </a>
           </div>

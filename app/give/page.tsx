@@ -8,11 +8,9 @@ export default function GivePage() {
   return (
     <div className="wrap">
       <header className="page-head">
-        <span className="eyebrow">Giving</span>
-        <h1>Give to support the church</h1>
+        <h1>Give</h1>
         <p className="lede">
-          Your giving helps us worship, serve our community, and share the Gospel. To give, or to ask
-          how your gift is used, contact the church office.
+          Contact the church office to give or to ask how your gift is used.
         </p>
       </header>
       <div className="card" style={{ maxWidth: 640, display: "grid", gap: 18 }}>
@@ -21,7 +19,7 @@ export default function GivePage() {
             <Icon name="heart" />
           </span>
           <div>
-            <b>Contact the church office</b>
+            <b>Church office</b>
           </div>
         </div>
         <div className="btn-row">

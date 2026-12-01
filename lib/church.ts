@@ -1,7 +1,6 @@
 export const church = {
   name: "Emmanuel Farm Baptist Church",
   shortName: "EFBC",
-  motto: "Growing in truth. Living in love. Glorifying God.",
   established: "Established January 5, 2025",
   city: "Star City, Arkansas",
   address: {
@@ -26,42 +25,42 @@ export const verseOfTheDay = {
 };
 
 export const aboutIntro =
-  "Welcome to Emmanuel Farm Baptist Church (EFBC), a place where faith is cultivated, truth is spoken in love, and God's holiness is glorified. Established on January 5, 2025, in the Pine Bluff area, EFBC began as a humble gathering of Burmese Chin believers, many of whom are hardworking chicken farmers. Rooted in both our cultural heritage and spiritual calling, we now serve the community from our home in Star City, Arkansas.";
+  "Emmanuel Farm Baptist Church (EFBC) was established on January 5, 2025, in the Pine Bluff area. It began as a gathering of Burmese Chin believers, many of whom are chicken farmers. We now serve our community from our home in Star City, Arkansas.";
 
 export const mission =
-  "At Emmanuel Farm Baptist Church, our mission is to cultivate a Christ-centered community rooted in truth, love, and holiness. As Burmese Chin believers, we gather to worship God, glorify His name, and grow together in spiritual maturity, speaking the truth in love and building up the body of Christ.";
+  "We gather to worship God, grow together in faith, and speak the truth in love as Burmese Chin believers.";
 
 export const vision =
-  "To be a Spirit-led church where truth is spoken in love, faith is cultivated, and God's holiness is glorified, transforming lives, strengthening families, and building a Christ-centered community that reflects the heart of Jesus in every generation.";
+  "To be a Spirit-led church where truth is spoken in love, faith grows, and God's holiness is honored in every generation.";
 
 export const coreValues: { title: string; body: string }[] = [
   {
     title: "Truth in Love",
-    body: "We speak and live the truth of God's Word with grace, humility, and compassion.",
+    body: "Speaking God's Word with grace, humility, and compassion.",
   },
   {
     title: "Christ-Centered Worship",
-    body: "Our gatherings exist to glorify God's holiness and exalt Jesus as Lord over all.",
+    body: "Gathering to honor God and exalt Jesus as Lord.",
   },
   {
     title: "Spiritual Growth",
-    body: "We grow together in faith, maturity, and unity, becoming more like Christ in every area of life.",
+    body: "Growing together in faith and maturity, becoming more like Christ.",
   },
   {
     title: "Cultural Honor",
-    body: "We celebrate our Chin heritage as a gift from God, using it to strengthen our witness and deepen our fellowship.",
+    body: "Valuing our Chin heritage as a gift from God.",
   },
   {
     title: "Servant Leadership",
-    body: "We lead by serving, following the example of Christ in humility and love.",
+    body: "Leading by serving others, as Christ did.",
   },
   {
     title: "Community & Fellowship",
-    body: "We build authentic relationships that reflect the love of Christ and support one another in every season.",
+    body: "Caring for one another in every season.",
   },
   {
     title: "Mission & Outreach",
-    body: "We share the Gospel boldly, in our neighborhoods, workplaces, and across cultures, so that others may know the truth and love of Jesus.",
+    body: "Sharing the Gospel in our neighborhoods, workplaces, and beyond.",
   },
 ];
 

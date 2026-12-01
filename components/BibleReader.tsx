@@ -166,8 +166,8 @@ export function BibleReader() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search the Hakha Chin Bible"
-          aria-label="Search the Hakha Chin Bible"
+          placeholder="Search the Bible"
+          aria-label="Search the Bible"
         />
       </div>
 

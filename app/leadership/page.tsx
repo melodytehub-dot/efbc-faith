@@ -7,8 +7,7 @@ export default function LeadershipPage() {
   return (
     <div className="wrap">
       <header className="page-head">
-        <span className="eyebrow">Leadership</span>
-        <h1>Pastor and ministry leaders</h1>
+        <h1>Leadership</h1>
       </header>
       <LeadershipView />
     </div>

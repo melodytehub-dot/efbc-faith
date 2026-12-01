@@ -8,9 +8,8 @@ export default function ContactPage() {
   return (
     <div className="wrap">
       <header className="page-head">
-        <span className="eyebrow">Contact</span>
-        <h1>Visit or reach out</h1>
-        <p className="lede">We would love to hear from you. Call, email, or come by the church.</p>
+        <h1>Contact</h1>
+        <p className="lede">Call, email, or visit us in Star City.</p>
       </header>
 
       <div className="grid-2" style={{ alignItems: "start" }}>
@@ -71,7 +70,7 @@ export default function ContactPage() {
               {church.address.line1}, {church.address.cityLine}
             </p>
             <p className="muted" style={{ marginTop: 8 }}>
-              Open in maps for directions.
+              Get directions.
             </p>
           </a>
           <div className="photo" style={{ aspectRatio: "4 / 3" }}>

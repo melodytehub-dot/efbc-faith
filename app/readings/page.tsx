@@ -9,7 +9,7 @@ export default function ReadingsPage() {
     <div className="wrap">
       <header className="page-head">
         <span className="eyebrow">Chawnghlang Relnak</span>
-        <h1>Readings in Hakha Chin</h1>
+        <h1>Readings</h1>
       </header>
       <nav className="tabs" aria-label="Hymns and readings" style={{ marginBottom: 22 }}>
         <Link href="/hymns">Hymns</Link>

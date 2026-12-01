@@ -12,12 +12,7 @@ export default function SermonsPage() {
   return (
     <div className="wrap">
       <header className="page-head">
-        <span className="eyebrow">Sermons</span>
-        <h1>Hear the Word</h1>
-        <p className="lede">
-          Watch recent messages from Emmanuel Farm Baptist Church. The full archive is on our YouTube
-          channel.
-        </p>
+        <h1>Sermons</h1>
       </header>
 
       <FeaturedSermon />
@@ -36,8 +31,7 @@ export default function SermonsPage() {
       <section className="section">
         <div className="section-head">
           <div>
-            <span className="eyebrow">Recent messages</span>
-            <h2 style={{ marginTop: 14 }}>Latest from YouTube</h2>
+            <h2>Recent messages</h2>
           </div>
         </div>
         <ul className="sermon-grid" style={{ listStyle: "none", margin: 0, padding: 0 }}>

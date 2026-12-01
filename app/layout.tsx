@@ -15,11 +15,11 @@ export const metadata: Metadata = {
     template: `%s | ${church.name}`,
   },
   description:
-    "Emmanuel Farm Baptist Church, a bilingual English and Chin congregation in Star City, Arkansas. Worship, Hakha Chin Bible, hymns, live services, and ministries.",
+    "A Burmese Chin congregation in Star City, Arkansas. Worship in English and Chin.",
   icons: { icon: "/images/logo-seal.png" },
   openGraph: {
     title: church.name,
-    description: church.motto,
+    description: "Worship in English and Chin, with the Bible, hymns, sermons, and events.",
     images: ["/images/hero-sunrise.jpg"],
   },
 };

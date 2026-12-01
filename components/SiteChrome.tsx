@@ -36,8 +36,8 @@ const menuItems: { href: string; label: string }[] = [
   { href: "/events", label: "Events" },
   { href: "/ministries", label: "Ministries" },
   { href: "/leadership", label: "Leadership" },
-  { href: "/members", label: "Member directory" },
-  { href: "/prayer", label: "Prayer request" },
+  { href: "/members", label: "Members" },
+  { href: "/prayer", label: "Prayer" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

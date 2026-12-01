@@ -8,7 +8,7 @@ export default function BiblePage() {
     <div className="wrap">
       <header className="page-head">
         <span className="eyebrow">Baibal Thiang</span>
-        <h1>Read the Bible in Hakha Chin</h1>
+        <h1>Bible</h1>
       </header>
       <BibleReader />
     </div>

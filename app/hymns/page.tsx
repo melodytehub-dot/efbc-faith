@@ -9,7 +9,7 @@ export default function HymnsPage() {
     <div className="wrap">
       <header className="page-head">
         <span className="eyebrow">Khrihfa Hlabu</span>
-        <h1>Hymns in Hakha Chin</h1>
+        <h1>Hymns</h1>
       </header>
       <nav className="tabs" aria-label="Hymns and readings" style={{ marginBottom: 22 }}>
         <Link href="/hymns" aria-current="page">Hymns</Link>

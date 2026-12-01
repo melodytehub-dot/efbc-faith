@@ -16,8 +16,7 @@ export default function AboutPage() {
   return (
     <div className="wrap">
       <header className="page-head">
-        <span className="eyebrow">About EFBC</span>
-        <h1>Growing in truth. Living in love.</h1>
+        <h1>About us</h1>
         <p className="lede">{aboutIntro}</p>
       </header>
 
@@ -49,8 +48,7 @@ export default function AboutPage() {
       <section className="section">
         <div className="section-head">
           <div>
-            <span className="eyebrow">Core values</span>
-            <h2 style={{ marginTop: 14 }}>Grounded in Ephesians 4:15</h2>
+            <h2>Core values</h2>
             <p>We commit to the following as a church family.</p>
           </div>
         </div>
@@ -67,8 +65,7 @@ export default function AboutPage() {
       <section className="section">
         <div className="section-head">
           <div>
-            <span className="eyebrow">Leadership</span>
-            <h2 style={{ marginTop: 14 }}>Our leaders and servants</h2>
+            <h2>Leadership</h2>
           </div>
         </div>
         <ul className="grid-3" style={{ listStyle: "none", margin: 0, padding: 0 }}>

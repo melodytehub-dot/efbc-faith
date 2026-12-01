@@ -8,8 +8,7 @@ export default function PrayerPage() {
   return (
     <div className="wrap">
       <header className="page-head">
-        <span className="eyebrow">Prayer</span>
-        <h1>We are praying with you</h1>
+        <h1>Prayer</h1>
       </header>
 
       <div className="photo" style={{ aspectRatio: "16 / 6", marginBottom: 28 }}>
@@ -19,7 +18,7 @@ export default function PrayerPage() {
       <div className="card" style={{ display: "grid", gap: 18, maxWidth: 640 }}>
         <h3>Share a prayer request</h3>
         <p className="muted">
-          For now, call the church office and we will pray with you.
+          Call the church office and we will pray with you.
         </p>
         <a className="btn btn-primary" href={`tel:${church.phoneLinks[0]}`}>
           <Icon name="phone" /> {church.phones[0]}

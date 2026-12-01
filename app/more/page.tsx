@@ -5,24 +5,23 @@ import { Icon } from "@/components/Icon";
 export const metadata: Metadata = { title: "More" };
 
 const items = [
-  { href: "/hymns", title: "Hymns", sub: "514 hymns in Hakha Chin" },
-  { href: "/readings", title: "Readings", sub: "51 readings in Hakha Chin" },
-  { href: "/sermons", title: "Sermons", sub: "Featured messages" },
-  { href: "/events", title: "Events", sub: "Gatherings and dates" },
-  { href: "/ministries", title: "Ministries", sub: "Church ministries and how to join" },
+  { href: "/hymns", title: "Hymns", sub: "Hymn book" },
+  { href: "/readings", title: "Readings", sub: "Scripture readings" },
+  { href: "/sermons", title: "Sermons", sub: "Recent messages" },
+  { href: "/events", title: "Events", sub: "Upcoming gatherings" },
+  { href: "/ministries", title: "Ministries", sub: "Groups and their leaders" },
   { href: "/leadership", title: "Leadership", sub: "Pastor and ministry leaders" },
-  { href: "/members", title: "Member directory", sub: "Church family photos" },
+  { href: "/members", title: "Members", sub: "Church family" },
   { href: "/give", title: "Give", sub: "Support the church" },
-  { href: "/about", title: "About", sub: "Mission, vision, and leaders" },
-  { href: "/contact", title: "Contact", sub: "Address, phone, and hours" },
+  { href: "/about", title: "About", sub: "Who we are" },
+  { href: "/contact", title: "Contact", sub: "Address and phone" },
 ];
 
 export default function MorePage() {
   return (
     <div className="wrap">
       <header className="page-head">
-        <span className="eyebrow">More</span>
-        <h1>Everything in one place</h1>
+        <h1>More</h1>
       </header>
       <ul className="more-grid">
         {items.map((it) => (

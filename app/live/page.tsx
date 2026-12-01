@@ -11,13 +11,13 @@ export default function LivePage() {
           <span className="live-dot" /> Live stream
         </span>
         <h1 style={{ marginTop: 16 }}>Join us online</h1>
-        <p className="lede">Watch our services as they happen. The video appears here when we go live.</p>
+        <p className="lede">Our services stream here when we are live.</p>
       </header>
 
       <LiveStream />
 
       <section className="section" style={{ paddingTop: 28 }}>
-        <p className="fine">Live chat is available on YouTube during broadcasts. Sign in there to join the conversation.</p>
+        <p className="fine">Join the chat on YouTube during broadcasts.</p>
       </section>
     </div>
   );
