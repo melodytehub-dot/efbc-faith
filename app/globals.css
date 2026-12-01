@@ -61,12 +61,14 @@ main { display: block; }
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: none; }
 }
-@keyframes zoomIn {
-  from { opacity: 0; transform: scale(1.08); }
-  to { opacity: 1; transform: scale(1); }
+/* Hero slides: four images, 7s each, cross-fading with a slow zoom (28s loop). */
+@keyframes heroSlide {
+  0% { opacity: 0; transform: scale(1); }
+  3% { opacity: 1; }
+  25% { opacity: 1; transform: scale(1.08); }
+  28%, 100% { opacity: 0; transform: scale(1.08); }
 }
 .page-enter { animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.hero > img { animation: zoomIn 1.8s ease-out both; }
 .hero > .hero-greet, .hero > h1, .hero > p, .hero > .btn-row { animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .hero > h1 { animation-delay: 0.08s; }
 .hero > p { animation-delay: 0.16s; }
@@ -279,7 +281,17 @@ p { margin: 0; }
   border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: flex-end;
   padding: clamp(24px, 4vw, 40px); isolation: isolate;
 }
-.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.hero-slides { position: absolute; inset: 0; z-index: -2; }
+.hero-slides img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;
+  animation: heroSlide 28s linear infinite both;
+}
+.hero-slides img:nth-child(2n) { transform-origin: 80% 40%; }
+.hero-slides img:nth-child(2n + 1) { transform-origin: 20% 60%; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-slides img { animation: none; opacity: 0; }
+  .hero-slides img:first-child { opacity: 1; }
+}
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(180deg, rgba(7, 9, 12, 0.08) 0%, rgba(7, 9, 12, 0.55) 45%, rgba(7, 9, 12, 0.96) 100%);

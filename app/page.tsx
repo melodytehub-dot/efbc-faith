@@ -3,6 +3,14 @@ import { Greeting } from "@/components/Greeting";
 import { Icon, type IconName } from "@/components/Icon";
 import { church, verseOfTheDay } from "@/lib/church";
 
+// Cross-fades every 7 seconds in the hero (see .hero-slides in globals.css).
+const heroImages = [
+  "/images/hero-sunrise.jpg",
+  "/images/hero-hills-church.jpg",
+  "/images/hero-stone-church.jpg",
+  "/images/hero-cross-meadow.jpg",
+];
+
 const tiles: { href: string; label: string; sub: string; icon: IconName; live?: boolean }[] = [
   { href: "/bible", label: "Bible", sub: "Read and search", icon: "book" },
   { href: "/prayer", label: "Prayer", sub: "Send a request", icon: "pray" },
@@ -17,7 +25,11 @@ export default function Home() {
     <div className="wrap">
       <section className="home-top" aria-label="Welcome">
         <div className="hero">
-          <img src="/images/hero-sunrise.jpg" alt="Sunrise over a field of crosses" />
+          <div className="hero-slides" aria-hidden="true">
+            {heroImages.map((src, i) => (
+              <img key={src} src={src} alt="" style={{ animationDelay: `${i * 7}s` }} />
+            ))}
+          </div>
           <Greeting />
           <h1>Hope in Jesus Christ</h1>
           <p>
