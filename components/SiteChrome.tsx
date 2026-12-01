@@ -38,7 +38,7 @@ const tabs: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Home", icon: "home" },
   { href: "/bible", label: "Bible", icon: "book" },
   { href: "/live", label: "Live", icon: "live" },
-  { href: "/prayer", label: "Prayer", icon: "hands" },
+  { href: "/prayer", label: "Prayer", icon: "pray" },
   { href: "/more", label: "More", icon: "more" },
 ];
 
@@ -223,7 +223,6 @@ export function SiteFooter() {
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} {church.name}</span>
-          <span>{church.officeHours}</span>
         </div>
       </div>
     </footer>

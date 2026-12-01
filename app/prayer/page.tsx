@@ -19,7 +19,7 @@ export default function PrayerPage() {
       <div className="card" style={{ display: "grid", gap: 18, maxWidth: 640 }}>
         <h3>Share a prayer request</h3>
         <p className="muted">
-          For now, call the church office during office hours and we will pray with you.
+          For now, call the church office and we will pray with you.
         </p>
         <a className="btn btn-primary" href={`tel:${church.phoneLinks[0]}`}>
           <Icon name="phone" /> {church.phones[0]}
@@ -27,7 +27,6 @@ export default function PrayerPage() {
         <a className="btn btn-ghost" href={`tel:${church.phoneLinks[1]}`}>
           <Icon name="phone" /> {church.phones[1]}
         </a>
-        <p className="fine">Office hours: {church.officeHours}</p>
       </div>
     </div>
   );

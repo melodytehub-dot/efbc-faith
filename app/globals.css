@@ -1,10 +1,10 @@
 :root {
-  --bg: #07090c;
-  --bg-deep: #040507;
-  --surface: rgba(200, 225, 245, 0.04);
-  --surface-2: rgba(200, 225, 245, 0.075);
-  --card: linear-gradient(165deg, #151a21 0%, #0e1218 100%);
-  --tile: linear-gradient(170deg, #1a222c 0%, #10151c 100%);
+  --bg: #040609;
+  --bg-deep: #020304;
+  --surface: rgba(200, 225, 245, 0.03);
+  --surface-2: rgba(200, 225, 245, 0.06);
+  --card: linear-gradient(165deg, #0f141b 0%, #090c11 100%);
+  --tile: linear-gradient(170deg, #121921 0%, #0b1016 100%);
   --line: rgba(190, 220, 245, 0.12);
   --line-strong: rgba(190, 220, 245, 0.24);
   --text: #f7f1e8;

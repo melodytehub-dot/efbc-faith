@@ -56,15 +56,6 @@ export default function ContactPage() {
                 ))}
             </div>
           </div>
-          <div className="info-item">
-            <span className="tile-ic">
-              <Icon name="clock" />
-            </span>
-            <div>
-              <b>Office hours</b>
-              <span className="muted">{church.officeHours}</span>
-            </div>
-          </div>
         </div>
 
         <div className="stack">

@@ -5,7 +5,7 @@ import { church, verseOfTheDay } from "@/lib/church";
 
 const tiles: { href: string; label: string; sub: string; icon: IconName; live?: boolean }[] = [
   { href: "/bible", label: "Bible", sub: "Hakha Chin, full text", icon: "book" },
-  { href: "/prayer", label: "Prayer", sub: "Send a request", icon: "hands" },
+  { href: "/prayer", label: "Prayer", sub: "Send a request", icon: "pray" },
   { href: "/about", label: "Church", sub: "Mission and leaders", icon: "church" },
   { href: "/ministries", label: "Community", sub: "Seven ministries", icon: "community" },
   { href: "/live", label: "Live Stream", sub: "Watch on YouTube", icon: "live", live: true },
@@ -131,15 +131,6 @@ export default function Home() {
               <span className="muted">
                 {church.address.line1}, {church.address.cityLine}
               </span>
-            </div>
-          </div>
-          <div className="info-item">
-            <span className="tile-ic">
-              <Icon name="clock" />
-            </span>
-            <div>
-              <b>Office hours</b>
-              <span className="muted">{church.officeHours}</span>
             </div>
           </div>
           <div className="btn-row">
