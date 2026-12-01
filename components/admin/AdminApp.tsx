@@ -106,7 +106,7 @@ export function AdminApp() {
     <div className="admin">
       <header className="admin-top">
         <a href="/admin/" className="admin-logo" aria-label="EFBC admin home">
-          <img className="brand-logo brand-logo-sm" src="/images/logo-full.png" alt={church.name} width={750} height={150} />
+          <img className="brand-logo brand-logo-sm" src="/images/logo-full.png" alt={church.name} width={1500} height={508} />
         </a>
         <button
           type="button"
@@ -125,7 +125,7 @@ export function AdminApp() {
         <aside className="admin-side" id="admin-menu" data-open={menuOpen} aria-label="Admin menu">
           <div className="admin-side-head">
             <a href="/admin/" className="admin-logo" aria-label="EFBC admin home">
-              <img className="brand-logo brand-logo-sm" src="/images/logo-full.png" alt={church.name} width={750} height={150} />
+              <img className="brand-logo brand-logo-sm" src="/images/logo-full.png" alt={church.name} width={1500} height={508} />
             </a>
             <button type="button" className="menu-btn admin-side-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>
               <Icon name="close" />
@@ -198,7 +198,7 @@ function Login({ onSignedIn }: { onSignedIn: (user: StaffUser) => void }) {
   return (
     <div className="admin-login">
       <form className="admin-card admin-login-card" onSubmit={submit}>
-        <img className="brand-logo brand-logo-lg admin-login-logo" src="/images/logo-full.png" alt={church.name} width={750} height={150} />
+        <img className="brand-logo brand-logo-lg admin-login-logo" src="/images/logo-full.png" alt={church.name} width={1500} height={508} />
         <h1>Sign in</h1>
         <div className="field">
           <label htmlFor="admin-email">Email</label>
