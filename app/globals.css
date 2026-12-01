@@ -100,8 +100,8 @@ main { display: block; }
 }
 .topbar-inner { display: flex; align-items: center; gap: 24px; height: 72px; }
 .brand { display: inline-flex; align-items: center; text-decoration: none; min-width: 0; }
-.brand-logo { display: block; height: 40px; width: auto; max-width: 100%; }
-.brand-logo-lg { height: 64px; }
+.brand-logo { display: block; height: 56px; width: auto; max-width: 100%; }
+.brand-logo-lg { height: 72px; }
 .nav { display: none; gap: 2px; margin-left: auto; }
 .nav a {
   text-decoration: none; color: var(--muted); font-size: 14px; padding: 8px 12px;
@@ -170,7 +170,7 @@ main { display: block; }
 }
 .drawer-panel > a.drawer-give .ic { color: inherit; }
 @media (min-width: 900px) {
-  .brand-logo { height: 48px; }
+  .brand-logo { height: 64px; }
   .nav { display: flex; }
   .topbar .top-give { display: inline-flex; }
   .top-actions { margin-left: 8px; }
