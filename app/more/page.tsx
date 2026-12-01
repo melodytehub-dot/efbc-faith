@@ -24,7 +24,7 @@ export default function MorePage() {
         <span className="eyebrow">More</span>
         <h1>Everything in one place</h1>
       </header>
-      <ul className="row-list" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      <ul className="more-grid">
         {items.map((it) => (
           <li key={it.href}>
             <Link href={it.href}>

@@ -319,6 +319,15 @@ p { margin: 0; }
 .row-sub { font-size: 14px; color: var(--muted); }
 .chev { color: var(--dim); }
 
+/* More menu: two tiles side by side on phones */
+.more-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.more-grid li { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); min-width: 0; }
+.more-grid a { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px 40px 16px 16px; text-decoration: none; min-width: 0; }
+.more-grid .row-title { font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.more-grid .row-sub { font-size: 13px; line-height: 1.4; }
+.more-grid .chev { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); }
+@media (min-width: 900px) { .more-grid { grid-template-columns: minmax(0, 1fr); } }
+
 .info-item { display: flex; gap: 14px; align-items: flex-start; }
 .info-item .tile-ic { width: 42px; height: 42px; }
 .info-item b { display: block; font-weight: 600; }
