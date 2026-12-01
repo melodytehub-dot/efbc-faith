@@ -7,6 +7,7 @@ export const metadata: Metadata = { title: "More" };
 const items = [
   { href: "/hymns", title: "Hymns", sub: "Hymn book" },
   { href: "/readings", title: "Readings", sub: "Scripture readings" },
+  { href: "/bible-quiz", title: "Bible quiz", sub: "Questions from the Bible" },
   { href: "/sermons", title: "Sermons", sub: "Recent messages" },
   { href: "/events", title: "Events", sub: "Upcoming gatherings" },
   { href: "/ministries", title: "Ministries", sub: "Groups and their leaders" },

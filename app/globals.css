@@ -484,12 +484,51 @@ mark { background: rgba(113, 174, 211, 0.35); color: inherit; border-radius: 4px
 
 /* Announcement banner */
 .announcement {
-  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center;
+  display: flex; gap: 12px 16px; align-items: center; justify-content: center;
   padding: 12px 20px; background: var(--accent-surface, rgba(113, 174, 211, 0.16));
-  border-bottom: 1px solid var(--line); font-size: 15px; color: var(--text); text-align: center;
+  border-bottom: 1px solid var(--line); font-size: 15px; color: var(--text);
 }
-.announcement p { margin: 0; }
-.announcement a { color: var(--accent-hi); font-weight: 600; }
+.announcement-ticker { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.announcement-track {
+  display: flex; width: max-content; animation: announcement-scroll var(--ticker-duration, 24s) linear infinite;
+}
+.announcement-track span { white-space: nowrap; padding-right: 48px; }
+.announcement:hover .announcement-track, .announcement:focus-within .announcement-track { animation-play-state: paused; }
+@keyframes announcement-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.announcement a { flex: none; color: var(--accent-hi); font-weight: 600; }
+.new-dot {
+  display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%;
+  background: var(--accent-hi); vertical-align: middle; box-shadow: 0 0 0 3px rgba(113, 174, 211, 0.22);
+}
+.quiz-card { max-width: 680px; display: grid; gap: 22px; padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.quiz-intro { justify-items: start; }
+.quiz-intro p { margin: 0; color: var(--muted); line-height: 1.6; }
+.quiz-status { color: var(--muted); }
+.quiz-score { margin: 0; font-size: 28px; font-weight: 700; color: var(--text); }
+.quiz-progress { display: grid; gap: 10px; font-size: 14px; color: var(--muted); }
+.quiz-bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.quiz-bar span { display: block; height: 100%; background: var(--accent); transition: width 0.3s ease; }
+.quiz-verse { margin: 0; padding: 16px 18px; border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: var(--surface-2); color: var(--text); font-size: 17px; line-height: 1.65; }
+.quiz-question { margin: 0; font-size: 20px; line-height: 1.35; color: var(--text); }
+.quiz-options { display: grid; gap: 10px; }
+.quiz-option {
+  min-height: 52px; padding: 14px 16px; text-align: left; font: inherit; font-size: 16px; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.quiz-option:hover:not(:disabled) { border-color: var(--accent); }
+.quiz-option:disabled { cursor: default; }
+.quiz-option.is-correct { border-color: #7fd3a0; background: rgba(127, 211, 160, 0.14); }
+.quiz-option.is-wrong { border-color: #ff9aa5; background: rgba(255, 154, 165, 0.12); }
+.quiz-footer { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; min-height: 48px; }
+.quiz-feedback { margin: 0; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .announcement-track { animation: none; width: auto; }
+  .announcement-track span[aria-hidden] { display: none; }
+  .announcement-track span { white-space: normal; padding-right: 0; }
+  .announcement-ticker { overflow: visible; }
+}
 
 /* Live stream offline state */
 .video-offline { display: flex; align-items: center; justify-content: center; text-align: center; padding: 32px; background: var(--surface); }
@@ -618,6 +657,11 @@ mark { background: rgba(113, 174, 211, 0.35); color: inherit; border-radius: 4px
 .admin-photo-preview { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .admin-photo-preview img { width: 96px; height: 96px; object-fit: cover; border-radius: var(--radius-sm); }
 .admin-row-with-photo { display: flex; align-items: center; gap: 12px; }
+@media (max-width: 599px) {
+  .admin-row-with-photo { flex: 1 1 100%; display: grid; gap: 12px; justify-items: start; }
+  .admin-row-with-photo .admin-thumb { width: 100%; max-width: none; }
+  .admin-row-with-photo strong { overflow-wrap: anywhere; }
+}
 .admin-ministry { display: grid; gap: 14px; }
 .admin-subrows { list-style: none; margin: 0; padding: 0 0 0 12px; border-left: 2px solid var(--line); display: grid; gap: 10px; }
 .admin-subform { padding-left: 12px; border-left: 2px solid var(--line); }

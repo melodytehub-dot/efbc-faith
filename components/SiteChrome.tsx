@@ -5,6 +5,57 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Icon, type IconName } from "./Icon";
 import { church } from "@/lib/church";
+import { api } from "@/lib/api";
+
+const SEEN_EVENTS_KEY = "efbc-seen-events";
+
+// Counts upcoming events this browser has not seen. Visiting the Events page marks them as seen.
+function useNewEventCount(pathname: string) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (pathname.startsWith("/admin")) return;
+    let active = true;
+    api<{ events: { id: string }[] }>("/api/events")
+      .then(({ events }) => {
+        if (!active) return;
+        const ids = events.map((event) => event.id);
+        let seen: string[] = [];
+        try {
+          const saved: unknown = JSON.parse(window.localStorage.getItem(SEEN_EVENTS_KEY) || "[]");
+          if (Array.isArray(saved)) seen = saved.filter((id): id is string => typeof id === "string");
+        } catch {
+          seen = [];
+        }
+        if (pathname.startsWith("/events")) {
+          try {
+            window.localStorage.setItem(SEEN_EVENTS_KEY, JSON.stringify(Array.from(new Set([...ids, ...seen])).slice(0, 300)));
+          } catch {
+            // Storage can be unavailable in private browsing; the dot then shows on the next visit.
+          }
+          setCount(0);
+        } else {
+          setCount(ids.filter((id) => !seen.includes(id)).length);
+        }
+      })
+      .catch(() => active && setCount(0));
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
+
+  return count;
+}
+
+function NewDot({ show }: { show: boolean }) {
+  if (!show) return null;
+  return (
+    <>
+      <span className="new-dot" aria-hidden="true" />
+      <span className="sr-only"> (new)</span>
+    </>
+  );
+}
 
 const navStart: { href: string; label: string }[] = [
   { href: "/", label: "Home" },
@@ -120,6 +171,7 @@ function NavDropdown({ label, items, pathname }: { label: string; items: { href:
 export function SiteHeader() {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
+  const newEvents = useNewEventCount(pathname);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -151,6 +203,7 @@ export function SiteHeader() {
               aria-current={isActive(pathname, item.href) ? "page" : undefined}
             >
               {item.label}
+              <NewDot show={item.href === "/events" && newEvents > 0} />
             </Link>
           ))}
           <NavDropdown label="Church" items={churchItems} pathname={pathname} />
@@ -196,6 +249,7 @@ export function SiteHeader() {
               style={{ "--i": i } as CSSProperties}
             >
               {item.label}
+              <NewDot show={item.href === "/events" && newEvents > 0} />
               <Icon name="chevron-right" />
             </Link>
           ))}
