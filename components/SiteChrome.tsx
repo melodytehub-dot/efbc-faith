@@ -57,40 +57,34 @@ function NewDot({ show }: { show: boolean }) {
   );
 }
 
-const navStart: { href: string; label: string }[] = [
-  { href: "/", label: "Home" },
-  { href: "/bible", label: "Bible" },
-  { href: "/hymns", label: "Hymns" },
-  { href: "/sermons", label: "Sermons" },
-  { href: "/live", label: "Live" },
-  { href: "/events", label: "Events" },
-];
+type NavItem = { href: string; label: string };
+type NavEntry = { label: string; href: string } | { label: string; items: NavItem[] };
 
-const churchItems: { href: string; label: string }[] = [
-  { href: "/ministries", label: "Ministries" },
-  { href: "/leadership", label: "Leadership" },
-  { href: "/members", label: "Members" },
-];
-
-const navEnd: { href: string; label: string }[] = [
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-];
-
-const menuItems: { href: string; label: string }[] = [
-  { href: "/", label: "Home" },
+const worshipItems: NavItem[] = [
   { href: "/bible", label: "Bible" },
   { href: "/hymns", label: "Hymns" },
   { href: "/readings", label: "Readings" },
   { href: "/sermons", label: "Sermons" },
   { href: "/live", label: "Live" },
-  { href: "/events", label: "Events" },
-  { href: "/ministries", label: "Ministries" },
-  { href: "/leadership", label: "Leadership" },
-  { href: "/members", label: "Members" },
   { href: "/prayer", label: "Prayer" },
+];
+
+const churchItems: NavItem[] = [
+  { href: "/membership", label: "Membership" },
+  { href: "/leadership", label: "Leadership" },
+  { href: "/ministries", label: "Ministries" },
+  { href: "/members", label: "Members" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+];
+
+// Header menu. Categories are dropdowns on desktop and expandable groups in the mobile menu.
+const navEntries: NavEntry[] = [
+  { label: "Home", href: "/" },
+  { label: "Worship", items: worshipItems },
+  { label: "Events", href: "/events" },
+  { label: "Church", items: churchItems },
+  { label: "Blog", href: "/blog" },
 ];
 
 const tabs: { href: string; label: string; icon: IconName }[] = [
@@ -168,6 +162,33 @@ function NavDropdown({ label, items, pathname }: { label: string; items: { href:
   );
 }
 
+function DrawerGroup({ label, items, pathname, index }: { label: string; items: NavItem[]; pathname: string; index: number }) {
+  const active = items.some((item) => isActive(pathname, item.href));
+  const [open, setOpen] = useState(active);
+
+  useEffect(() => {
+    if (active) setOpen(true);
+  }, [active]);
+
+  return (
+    <div className="drawer-group" data-active={active || undefined} style={{ "--i": index } as CSSProperties}>
+      <button type="button" className="drawer-group-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        {label}
+        <Icon name="chevron-down" />
+      </button>
+      {open && (
+        <div className="drawer-sub">
+          {items.map((item) => (
+            <Link key={item.href} href={item.href} aria-current={isActive(pathname, item.href) ? "page" : undefined}>
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function SiteHeader() {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
@@ -196,26 +217,16 @@ export function SiteHeader() {
           <Logo />
         </Link>
         <nav className="nav" aria-label="Main">
-          {navStart.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive(pathname, item.href) ? "page" : undefined}
-            >
-              {item.label}
-              <NewDot show={item.href === "/events" && newEvents > 0} />
-            </Link>
-          ))}
-          <NavDropdown label="Church" items={churchItems} pathname={pathname} />
-          {navEnd.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive(pathname, item.href) ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navEntries.map((entry) =>
+            "items" in entry ? (
+              <NavDropdown key={entry.label} label={entry.label} items={entry.items} pathname={pathname} />
+            ) : (
+              <Link key={entry.href} href={entry.href} aria-current={isActive(pathname, entry.href) ? "page" : undefined}>
+                {entry.label}
+                <NewDot show={entry.href === "/events" && newEvents > 0} />
+              </Link>
+            ),
+          )}
         </nav>
         <div className="top-actions">
           <Link href="/give" className="btn btn-primary btn-sm top-give">
@@ -241,19 +252,23 @@ export function SiteHeader() {
           <div className="drawer-head">
             <Logo />
           </div>
-          {menuItems.map((item, i) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive(pathname, item.href) ? "page" : undefined}
-              style={{ "--i": i } as CSSProperties}
-            >
-              {item.label}
-              <NewDot show={item.href === "/events" && newEvents > 0} />
-              <Icon name="chevron-right" />
-            </Link>
-          ))}
-          <Link href="/give" className="drawer-give" style={{ "--i": menuItems.length } as CSSProperties}>
+          {navEntries.map((entry, i) =>
+            "items" in entry ? (
+              <DrawerGroup key={entry.label} label={entry.label} items={entry.items} pathname={pathname} index={i} />
+            ) : (
+              <Link
+                key={entry.href}
+                href={entry.href}
+                aria-current={isActive(pathname, entry.href) ? "page" : undefined}
+                style={{ "--i": i } as CSSProperties}
+              >
+                {entry.label}
+                <NewDot show={entry.href === "/events" && newEvents > 0} />
+                <Icon name="chevron-right" />
+              </Link>
+            ),
+          )}
+          <Link href="/give" className="drawer-give" style={{ "--i": navEntries.length } as CSSProperties}>
             Give
           </Link>
         </nav>

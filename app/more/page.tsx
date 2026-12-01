@@ -10,6 +10,8 @@ const items = [
   { href: "/bible-quiz", title: "Bible quiz", sub: "Questions from the Bible" },
   { href: "/sermons", title: "Sermons", sub: "Recent messages" },
   { href: "/events", title: "Events", sub: "Upcoming gatherings" },
+  { href: "/blog", title: "Blog", sub: "Articles from the church" },
+  { href: "/membership", title: "Membership", sub: "Join the church family" },
   { href: "/ministries", title: "Ministries", sub: "Groups and their leaders" },
   { href: "/leadership", title: "Leadership", sub: "Pastor and ministry leaders" },
   { href: "/members", title: "Members", sub: "Church family" },

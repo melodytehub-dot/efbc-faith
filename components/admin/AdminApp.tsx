@@ -7,9 +7,10 @@ import { church } from "@/lib/church";
 import { formatWhen } from "@/lib/format";
 import { AnnouncementPanel, EventsPanel, LivePanel, SermonPanel, type LiveState, type SermonState } from "./AdminPanels";
 import { DirectoryPanel, MinistriesPanel, PastorPanel } from "./PeoplePanels";
+import { BlogPanel, MembershipPanel } from "./BlogPanels";
 import { ChangePasswordForm, StaffPanel, type StaffUser } from "./StaffPanels";
 
-type Tab = "overview" | "live" | "events" | "sermon" | "announcement" | "pastor" | "ministries" | "directory" | "staff" | "password";
+type Tab = "overview" | "live" | "events" | "sermon" | "announcement" | "pastor" | "ministries" | "directory" | "membership" | "blog" | "staff" | "password";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -17,9 +18,11 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "events", label: "Events" },
   { id: "sermon", label: "Featured sermon" },
   { id: "announcement", label: "Announcement" },
+  { id: "blog", label: "Blog" },
   { id: "pastor", label: "Pastor" },
   { id: "ministries", label: "Ministries and leaders" },
   { id: "directory", label: "Member directory" },
+  { id: "membership", label: "Membership applications" },
   { id: "staff", label: "Staff accounts" },
 ];
 
@@ -166,6 +169,8 @@ export function AdminApp() {
           {tab === "pastor" && <PastorPanel onExpired={expire} />}
           {tab === "ministries" && <MinistriesPanel onExpired={expire} />}
           {tab === "directory" && <DirectoryPanel onExpired={expire} />}
+          {tab === "blog" && <BlogPanel onExpired={expire} />}
+          {tab === "membership" && <MembershipPanel onExpired={expire} />}
           {tab === "staff" && <StaffPanel onExpired={expire} />}
           {tab === "password" && (
             <ChangePasswordForm forced={false} onDone={(user) => { setMe(user); openSection("overview"); }} onCancel={() => openSection("overview")} onExpired={expire} />

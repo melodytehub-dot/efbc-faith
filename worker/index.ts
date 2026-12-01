@@ -4,6 +4,8 @@
 // events, announcements, featured sermon, photos, staff accounts, and the admin dashboard.
 
 import { changePassword, clearSessionCookie, currentStaff, login } from "./auth";
+import { getPublicPost, getPublicPosts, handleBlogAdmin } from "./blog";
+import { listMembership, submitMembership } from "./membership";
 import { getPublicPeople, handlePeopleAdmin } from "./people";
 import { handleStaff } from "./staff";
 import {
@@ -150,6 +152,15 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     return json(await getPublicPeople(db));
   }
 
+  if (method === "GET" && pathname === "/api/blog") return json(await getPublicPosts(db));
+
+  if (method === "GET" && pathname.startsWith("/api/blog/")) {
+    const found = await getPublicPost(db, decodeURIComponent(pathname.slice("/api/blog/".length)));
+    return found ? json(found) : fail("That article could not be found.", 404);
+  }
+
+  if (method === "POST" && pathname === "/api/membership") return submitMembership(request, env);
+
   if (method === "GET" && pathname.startsWith("/api/media/")) {
     const key = decodeURIComponent(pathname.slice("/api/media/".length));
     if (!MEDIA_KEY_RE.test(key)) return fail("Not found", 404);
@@ -185,6 +196,11 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
 
   const peopleResponse = await handlePeopleAdmin(request, env, pathname, method);
   if (peopleResponse) return peopleResponse;
+
+  const blogResponse = await handleBlogAdmin(request, env, pathname, method);
+  if (blogResponse) return blogResponse;
+
+  if (method === "GET" && pathname === "/api/admin/membership") return listMembership(env);
 
   // Live stream
   if (pathname === "/api/admin/live") {
@@ -322,7 +338,16 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (!url.pathname.startsWith("/api/")) {
+      const response = await env.ASSETS.fetch(request);
+      // Article pages are written at runtime, so every article URL shares one prerendered shell.
+      if (response.status === 404 && /^\/blog\/[^/]+\/$/.test(url.pathname) && url.pathname !== "/blog/_/") {
+        const shell = new URL(url);
+        shell.pathname = "/blog/_/";
+        return env.ASSETS.fetch(new Request(shell, request));
+      }
+      return response;
+    }
     try {
       return await handleApi(request, env, url);
     } catch (err) {
