@@ -73,6 +73,7 @@ const churchItems: NavItem[] = [
   { href: "/membership", label: "Membership" },
   { href: "/leadership", label: "Leadership" },
   { href: "/ministries", label: "Ministries" },
+  { href: "/gallery", label: "Gallery" },
   { href: "/members", label: "Members" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
@@ -340,10 +341,8 @@ export function SiteFooter() {
                   <a href={`tel:${church.phoneLinks[i]}`}>{p}</a>
                 </li>
               ))}
-              {church.emails.slice(1).map((e) => (
-                <li key={e}>
-                  <a href={`mailto:${e}`}>{e}</a>
-                </li>
+              {church.emails.map((e) => (
+                <li key={e}>{e}</li>
               ))}
             </ul>
           </div>

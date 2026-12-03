@@ -9,7 +9,7 @@ export const church = {
   },
   phones: ["+1 (317) 853-0356", "+1 (469) 260-9861"],
   phoneLinks: ["+13178530356", "+14692609861"],
-  emails: ["efbcusainfo@gmail.com", "chinley10@gmail.com"],
+  emails: ["efbcusainfo@gmail.com"],
   youtubeChannelUrl: "https://www.youtube.com/@Emmanuelfarmbaptistchurch",
   youtubeChannelId: "UCTk6ZonMx3EYr_DYHIt8b0Q",
   featuredVideoId: "V2UDMbQACKU",

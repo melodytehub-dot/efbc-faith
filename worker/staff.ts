@@ -9,7 +9,7 @@ import { hashPassword, temporaryPassword, toStaffUser, type StaffRow, type Staff
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ID_RE = /^[0-9a-f-]{36}$/;
 
-type StaffListRow = Pick<StaffRow, "id" | "email" | "name" | "must_change_password" | "created_at">;
+type StaffListRow = Pick<StaffRow, "id" | "email" | "name" | "must_change_password" | "role" | "created_at">;
 
 export async function handleStaff(
   request: Request,
@@ -22,7 +22,7 @@ export async function handleStaff(
 
   if (pathname === "/api/admin/staff" && method === "GET") {
     const { results } = await db
-      .prepare("SELECT id, email, name, must_change_password, created_at FROM staff_users ORDER BY created_at ASC")
+      .prepare("SELECT id, email, name, must_change_password, role, created_at FROM staff_users ORDER BY created_at ASC")
       .all<StaffListRow>();
     return json({
       staff: results.map((row) => ({
@@ -30,6 +30,7 @@ export async function handleStaff(
         email: row.email,
         name: row.name,
         mustChangePassword: row.must_change_password === 1,
+        role: row.role === "teacher" ? "teacher" : "admin",
         createdAt: row.created_at,
         isCurrentUser: row.id === me.id,
       })),
@@ -40,6 +41,7 @@ export async function handleStaff(
     const body = await readJson(request);
     const name = str(body?.name, 80);
     const email = str(body?.email, 254)?.toLowerCase() ?? "";
+    const role = body?.role === "teacher" ? "teacher" : "admin";
     if (!name) return fail("Add the person's name (up to 80 characters).");
     if (!EMAIL_RE.test(email)) return fail("Enter a valid email address.");
     const existing = await db.prepare("SELECT id FROM staff_users WHERE email = ?").bind(email).first();
@@ -50,9 +52,9 @@ export async function handleStaff(
     const id = crypto.randomUUID();
     await db
       .prepare(
-        "INSERT INTO staff_users (id, email, name, password_hash, session_version, must_change_password, created_at, updated_at) VALUES (?, ?, ?, ?, 1, 1, ?, ?)",
+        "INSERT INTO staff_users (id, email, name, password_hash, session_version, must_change_password, role, created_at, updated_at) VALUES (?, ?, ?, ?, 1, 1, ?, ?, ?)",
       )
-      .bind(id, email, name, await hashPassword(password), now, now)
+      .bind(id, email, name, await hashPassword(password), role, now, now)
       .run();
     const row = await db.prepare("SELECT * FROM staff_users WHERE id = ?").bind(id).first<StaffRow>();
     return json({ user: toStaffUser(row!), temporaryPassword: password }, 201);

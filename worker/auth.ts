@@ -20,6 +20,7 @@ export type StaffRow = {
   password_hash: string;
   session_version: number;
   must_change_password: number;
+  role: string;
   created_at: string;
   updated_at: string;
 };
@@ -29,10 +30,17 @@ export type StaffUser = {
   email: string;
   name: string;
   mustChangePassword: boolean;
+  role: "admin" | "teacher";
 };
 
 export function toStaffUser(row: StaffRow): StaffUser {
-  return { id: row.id, email: row.email, name: row.name, mustChangePassword: row.must_change_password === 1 };
+  return {
+    id: row.id,
+    email: row.email,
+    name: row.name,
+    mustChangePassword: row.must_change_password === 1,
+    role: row.role === "teacher" ? "teacher" : "admin",
+  };
 }
 
 function toBase64(bytes: Uint8Array): string {

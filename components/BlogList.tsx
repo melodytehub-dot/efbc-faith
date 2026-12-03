@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { formatDay } from "@/lib/format";
@@ -52,7 +51,9 @@ export function BlogList() {
     <ul className="event-grid blog-grid">
       {posts.map((post) => (
         <li key={post.slug} className="event-card blog-card">
-          <Link href={`/blog/${post.slug}/`} className="blog-link">
+          {/* A plain link loads each article as a full page; runtime article pages cannot load through the client router. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href={`/blog/${post.slug}/`} className="blog-link">
             <div className="event-cover">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={post.coverUrl ?? "/images/hero-sunrise.jpg"} alt="" loading="lazy" />
@@ -62,7 +63,7 @@ export function BlogList() {
               <h3>{post.title}</h3>
               {post.excerpt && <p className="event-desc">{post.excerpt}</p>}
             </div>
-          </Link>
+          </a>
         </li>
       ))}
     </ul>

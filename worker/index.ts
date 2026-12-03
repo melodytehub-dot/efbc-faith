@@ -5,7 +5,10 @@
 
 import { changePassword, clearSessionCookie, currentStaff, login } from "./auth";
 import { getPublicPost, getPublicPosts, handleBlogAdmin } from "./blog";
+import { listContact, submitContact } from "./contact";
+import { handleGalleryAdmin, listPublicGallery } from "./gallery";
 import { listMembership, submitMembership } from "./membership";
+import { handleQuizQuestionsAdmin, listPublicQuizQuestions, listQuizResults, submitQuizResult } from "./quiz";
 import { getPublicPeople, handlePeopleAdmin } from "./people";
 import { handleStaff } from "./staff";
 import {
@@ -160,6 +163,10 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   }
 
   if (method === "POST" && pathname === "/api/membership") return submitMembership(request, env);
+  if (method === "POST" && pathname === "/api/contact") return submitContact(request, env);
+  if (method === "POST" && pathname === "/api/quiz/results") return submitQuizResult(request, env);
+  if (method === "GET" && pathname === "/api/gallery") return listPublicGallery(env);
+  if (method === "GET" && pathname === "/api/quiz/questions") return listPublicQuizQuestions(env);
 
   if (method === "GET" && pathname.startsWith("/api/media/")) {
     const key = decodeURIComponent(pathname.slice("/api/media/".length));
@@ -191,6 +198,16 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   // Until a new password is chosen, nothing else is available
   if (me.mustChangePassword) return fail("Choose a new password before continuing.", 403);
 
+  // Teacher accounts only see quiz results and write quiz questions
+  const teacherAllowed =
+    (method === "GET" && pathname === "/api/admin/quiz-results") || pathname.startsWith("/api/admin/quiz-questions");
+  if (me.role === "teacher" && !teacherAllowed) return fail("This account can only manage Bible quiz results and questions.", 403);
+  if (method === "GET" && pathname === "/api/admin/quiz-results") return listQuizResults(env);
+  if (pathname.startsWith("/api/admin/quiz-questions")) {
+    const quizResponse = await handleQuizQuestionsAdmin(request, env, pathname, method, me.name);
+    if (quizResponse) return quizResponse;
+  }
+
   const staffResponse = await handleStaff(request, env, me, pathname, method);
   if (staffResponse) return staffResponse;
 
@@ -201,6 +218,10 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   if (blogResponse) return blogResponse;
 
   if (method === "GET" && pathname === "/api/admin/membership") return listMembership(env);
+  if (method === "GET" && pathname === "/api/admin/messages") return listContact(env);
+
+  const galleryResponse = await handleGalleryAdmin(request, env, pathname, method);
+  if (galleryResponse) return galleryResponse;
 
   // Live stream
   if (pathname === "/api/admin/live") {
@@ -285,7 +306,8 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     const ext = IMAGE_TYPES[file.type];
     if (!ext) return fail("Please upload a JPG, PNG, or WebP photo.");
     if (file.size > MAX_UPLOAD_BYTES) return fail("That photo is larger than 8 MB. Please choose a smaller one.");
-    const folder = form?.get("kind") === "person" ? "people" : "covers";
+    const kind = form?.get("kind");
+    const folder = kind === "person" ? "people" : kind === "gallery" ? "gallery" : "covers";
     const key = `${folder}/${crypto.randomUUID()}.${ext}`;
     await env.MEDIA.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
     return json({ key, url: `/api/media/${key}` }, 201);

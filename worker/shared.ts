@@ -19,7 +19,8 @@ export const IMAGE_TYPES: Record<string, string> = {
 };
 export const COVER_KEY_RE = /^covers\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
 export const PERSON_KEY_RE = /^people\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
-export const MEDIA_KEY_RE = /^(covers|people)\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
+export const GALLERY_KEY_RE = /^gallery\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
+export const MEDIA_KEY_RE = /^(covers|people|gallery)\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
 
 export function json(data: unknown, status = 200, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(data), {

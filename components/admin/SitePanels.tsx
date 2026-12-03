@@ -1,0 +1,450 @@
+"use client";
+
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { api } from "@/lib/api";
+import { formatWhen } from "@/lib/format";
+import { errorText, NoticeBox, type Notice, type PanelProps } from "./AdminPanels";
+
+// ---------- Contact messages ----------
+
+type Message = { id: string; name: string; email: string; phone: string | null; message: string; submittedAt: string };
+
+export function MessagesPanel({ onExpired }: PanelProps) {
+  const [messages, setMessages] = useState<Message[] | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  useEffect(() => {
+    api<{ messages: Message[] }>("/api/admin/messages")
+      .then((data) => setMessages(data.messages))
+      .catch((err) => setNotice({ type: "error", text: errorText(err, onExpired) }));
+  }, [onExpired]);
+
+  return (
+    <div className="admin-stack">
+      <div className="admin-head">
+        <h1 className="admin-title">Contact messages</h1>
+      </div>
+
+      <NoticeBox notice={notice} />
+
+      {messages === null && !notice && <p className="fine">Loading messages…</p>}
+      {messages?.length === 0 && (
+        <div className="empty">
+          <h3>No messages yet</h3>
+          <p>Messages sent from the contact page will appear here.</p>
+        </div>
+      )}
+
+      {messages && messages.length > 0 && (
+        <ul className="admin-list">
+          {messages.map((item) => (
+            <li key={item.id} className="card admin-row">
+              <div className="admin-row-main">
+                <strong>{item.name}</strong>
+                <span className="fine">
+                  {item.email}
+                  {item.phone ? ` · ${item.phone}` : ""}
+                </span>
+                <span className="fine">{formatWhen(item.submittedAt)}</span>
+                <p style={{ whiteSpace: "pre-wrap", marginTop: 8 }}>{item.message}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// ---------- Bible quiz results ----------
+
+type QuizResult = {
+  id: string;
+  fullName: string;
+  score: number;
+  total: number;
+  secondsUsed: number;
+  timedOut: boolean;
+  submittedAt: string;
+};
+
+function byStudent(results: QuizResult[]) {
+  const map = new Map<string, { name: string; rounds: number; best: number; total: number }>();
+  for (const r of results) {
+    const key = r.fullName.trim().toLowerCase();
+    const current = map.get(key);
+    if (!current) map.set(key, { name: r.fullName, rounds: 1, best: r.score, total: r.total });
+    else {
+      current.rounds += 1;
+      if (r.score > current.best) current.best = r.score;
+    }
+  }
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function clock(seconds: number) {
+  const m = Math.floor(seconds / 60);
+  const s = String(seconds % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+export function QuizResultsPanel({ onExpired }: PanelProps) {
+  const [results, setResults] = useState<QuizResult[] | null>(null);
+  const [query, setQuery] = useState("");
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  useEffect(() => {
+    api<{ results: QuizResult[] }>("/api/admin/quiz-results")
+      .then((data) => setResults(data.results))
+      .catch((err) => setNotice({ type: "error", text: errorText(err, onExpired) }));
+  }, [onExpired]);
+
+  const term = query.trim().toLowerCase();
+  const shown = results?.filter((r) => !term || r.fullName.toLowerCase().includes(term)) ?? [];
+
+  return (
+    <div className="admin-stack">
+      <div className="admin-head">
+        <h1 className="admin-title">Bible quiz results</h1>
+        <p className="fine">Each finished round, newest first. A round ends after 50 questions or when the 30 minutes run out.</p>
+      </div>
+
+      <NoticeBox notice={notice} />
+
+      {results === null && !notice && <p className="fine">Loading results…</p>}
+
+      {results && results.length === 0 && (
+        <div className="empty">
+          <h3>No quiz results yet</h3>
+          <p>Scores will appear here after someone finishes a round.</p>
+        </div>
+      )}
+
+      {results && results.length > 0 && (
+        <>
+          <div className="field" style={{ maxWidth: 360 }}>
+            <label htmlFor="quiz-search">Search by name</label>
+            <input id="quiz-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </div>
+
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <caption>By student</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Rounds</th>
+                  <th scope="col">Best score</th>
+                </tr>
+              </thead>
+              <tbody>
+                {byStudent(results).map((s) => (
+                  <tr key={s.name}>
+                    <td>{s.name}</td>
+                    <td>{s.rounds}</td>
+                    <td>
+                      {s.best} of {s.total}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <caption>Every round</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Score</th>
+                  <th scope="col">Time</th>
+                  <th scope="col">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((r) => (
+                  <tr key={r.id}>
+                    <td>{r.fullName}</td>
+                    <td>
+                      {r.score} of {r.total} ({Math.round((r.score / r.total) * 100)}%)
+                    </td>
+                    <td>
+                      {clock(r.secondsUsed)}
+                      {r.timedOut ? " · time ran out" : ""}
+                    </td>
+                    <td>{formatWhen(r.submittedAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {shown.length === 0 && <p className="fine">No results match that name.</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
+// ---------- Gallery ----------
+
+type GalleryItem = { id: string; url: string; album: string | null };
+
+export function GalleryPanel({ onExpired }: PanelProps) {
+  const [items, setItems] = useState<GalleryItem[] | null>(null);
+  const [album, setAlbum] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  const load = useCallback(
+    () =>
+      api<{ items: GalleryItem[] }>("/api/admin/gallery")
+        .then((data) => setItems(data.items))
+        .catch((err) => setNotice({ type: "error", text: errorText(err, onExpired) })),
+    [onExpired],
+  );
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function upload(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (files.length === 0) return;
+    setBusy(true);
+    setNotice(null);
+    let added = 0;
+    try {
+      for (const file of files) {
+        const form = new FormData();
+        form.append("file", file);
+        form.append("kind", "gallery");
+        const uploaded = await api<{ key: string }>("/api/admin/media", { form });
+        await api("/api/admin/gallery", { body: { photoKey: uploaded.key, album: album.trim() } });
+        added += 1;
+      }
+      setNotice({ type: "ok", text: added === 1 ? "Photo added to the gallery." : `${added} photos added to the gallery.` });
+      setFiles([]);
+      await load();
+    } catch (err) {
+      setNotice({ type: "error", text: `${added} of ${files.length} added. ${errorText(err, onExpired)}` });
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove(item: GalleryItem) {
+    if (!window.confirm("Remove this photo from the gallery? This cannot be undone.")) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      await api(`/api/admin/gallery/${item.id}`, { method: "DELETE" });
+      await load();
+    } catch (err) {
+      setNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const groups = new Map<string, GalleryItem[]>();
+  for (const item of items ?? []) {
+    const key = item.album ?? "";
+    groups.set(key, [...(groups.get(key) ?? []), item]);
+  }
+
+  return (
+    <div className="admin-stack">
+      <div className="admin-head">
+        <h1 className="admin-title">Gallery</h1>
+        <p className="fine">Photos appear on the public gallery page in the order they were added. Leave the album blank to show a photo without an album name.</p>
+      </div>
+
+      <NoticeBox notice={notice} />
+
+      <form className="card admin-card-body admin-form" onSubmit={upload}>
+        <h3>Add photos</h3>
+        <div className="admin-form-grid">
+          <div className="field">
+            <label htmlFor="gallery-album">Album (optional)</label>
+            <input id="gallery-album" maxLength={80} value={album} onChange={(e) => setAlbum(e.target.value)} />
+          </div>
+          <div className="field">
+            <label htmlFor="gallery-files">Photos (JPG, PNG, or WebP, up to 8 MB each)</label>
+            <input
+              id="gallery-files"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+            />
+          </div>
+          <div className="btn-row">
+            <button type="submit" className="btn btn-primary" disabled={busy || files.length === 0}>
+              {busy ? "Uploading…" : files.length > 1 ? `Upload ${files.length} photos` : "Upload photo"}
+            </button>
+          </div>
+        </div>
+      </form>
+
+      {items === null && !notice && <p className="fine">Loading photos…</p>}
+
+      {items?.length === 0 && (
+        <div className="empty">
+          <h3>No photos yet</h3>
+          <p>Photos you add will appear here.</p>
+        </div>
+      )}
+
+      {[...groups.entries()].map(([name, group]) => (
+        <section key={name || "no-album"} className="admin-stack">
+          <h2 className="admin-title" style={{ fontSize: 20 }}>
+            {name || "No album"}
+          </h2>
+          <ul className="admin-gallery-grid">
+            {group.map((item) => (
+              <li key={item.id} className="card admin-gallery-item">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={item.url} alt="" loading="lazy" />
+                <button type="button" className="btn btn-ghost btn-sm btn-danger" disabled={busy} onClick={() => remove(item)}>
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+// ---------- Teacher-written quiz questions ----------
+
+type CustomQuestion = { id: string; question: string; answer: string; wrong: string[]; authorName: string };
+
+export function QuizQuestionsPanel({ onExpired }: PanelProps) {
+  const [questions, setQuestions] = useState<CustomQuestion[] | null>(null);
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [wrong, setWrong] = useState(["", "", ""]);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  const load = useCallback(
+    () =>
+      api<{ questions: CustomQuestion[] }>("/api/admin/quiz-questions")
+        .then((data) => setQuestions(data.questions))
+        .catch((err) => setNotice({ type: "error", text: errorText(err, onExpired) })),
+    [onExpired],
+  );
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function add(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setNotice(null);
+    try {
+      await api("/api/admin/quiz-questions", { body: { question, answer, wrong } });
+      setQuestion("");
+      setAnswer("");
+      setWrong(["", "", ""]);
+      setNotice({ type: "ok", text: "Question added. It will appear in the next round." });
+      await load();
+    } catch (err) {
+      setNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove(item: CustomQuestion) {
+    if (!window.confirm("Remove this question from the quiz?")) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      await api(`/api/admin/quiz-questions/${item.id}`, { method: "DELETE" });
+      await load();
+    } catch (err) {
+      setNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="admin-stack">
+      <div className="admin-head">
+        <h1 className="admin-title">Quiz questions</h1>
+        <p className="fine">Questions you write are mixed into the Bible quiz with the rest. Each question needs one correct answer and three different wrong answers.</p>
+      </div>
+
+      <NoticeBox notice={notice} />
+
+      <form className="card admin-card-body admin-form" onSubmit={add}>
+        <h3>Write a question</h3>
+        <div className="admin-form-grid">
+          <div className="field">
+            <label htmlFor="cq-question">Question</label>
+            <textarea id="cq-question" required maxLength={300} rows={3} value={question} onChange={(e) => setQuestion(e.target.value)} />
+          </div>
+          <div className="field">
+            <label htmlFor="cq-answer">Correct answer</label>
+            <input id="cq-answer" required maxLength={200} value={answer} onChange={(e) => setAnswer(e.target.value)} />
+          </div>
+          {wrong.map((value, i) => (
+            <div className="field" key={i}>
+              <label htmlFor={`cq-wrong-${i}`}>Wrong answer {i + 1}</label>
+              <input
+                id={`cq-wrong-${i}`}
+                required
+                maxLength={200}
+                value={value}
+                onChange={(e) => setWrong((current) => current.map((w, j) => (j === i ? e.target.value : w)))}
+              />
+            </div>
+          ))}
+          <div className="btn-row">
+            <button type="submit" className="btn btn-primary" disabled={busy}>
+              {busy ? "Saving…" : "Add question"}
+            </button>
+          </div>
+        </div>
+      </form>
+
+      {questions === null && !notice && <p className="fine">Loading questions…</p>}
+
+      {questions?.length === 0 && (
+        <div className="empty">
+          <h3>No questions written yet</h3>
+          <p>Questions you add will appear here.</p>
+        </div>
+      )}
+
+      {questions && questions.length > 0 && (
+        <ul className="admin-list">
+          {questions.map((item) => (
+            <li key={item.id} className="card admin-row">
+              <div className="admin-row-main">
+                <strong>{item.question}</strong>
+                <span className="fine">
+                  Answer: {item.answer} · Wrong: {item.wrong.join(", ")}
+                </span>
+                <span className="fine">Added by {item.authorName}</span>
+              </div>
+              <div className="admin-row-actions">
+                <button type="button" className="btn btn-ghost btn-sm btn-danger" disabled={busy} onClick={() => remove(item)}>
+                  Remove
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

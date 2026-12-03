@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { errorText, NoticeBox, type Notice, type PanelProps } from "./AdminPanels";
 
-export type StaffUser = { id: string; email: string; name: string; mustChangePassword: boolean };
+export type StaffUser = { id: string; email: string; name: string; mustChangePassword: boolean; role: "admin" | "teacher" };
 
 type StaffMember = StaffUser & { createdAt: string; isCurrentUser: boolean };
 type Issued = { name: string; email: string; password: string };
@@ -15,6 +15,7 @@ export function StaffPanel({ onExpired }: PanelProps) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
+  const [role, setRole] = useState<"admin" | "teacher">("admin");
   const [email, setEmail] = useState("");
 
   const load = useCallback(
@@ -34,10 +35,11 @@ export function StaffPanel({ onExpired }: PanelProps) {
     setBusy(true);
     setNotice(null);
     try {
-      const data = await api<{ user: StaffUser; temporaryPassword: string }>("/api/admin/staff", { body: { name, email } });
+      const data = await api<{ user: StaffUser; temporaryPassword: string }>("/api/admin/staff", { body: { name, email, role } });
       setIssued({ name: data.user.name, email: data.user.email, password: data.temporaryPassword });
       setName("");
       setEmail("");
+      setRole("admin");
       await load();
     } catch (err) {
       setNotice({ type: "error", text: errorText(err, onExpired) });
@@ -113,6 +115,15 @@ export function StaffPanel({ onExpired }: PanelProps) {
             <label htmlFor="staff-email">Email</label>
             <input id="staff-email" type="email" maxLength={254} required value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
+          <fieldset className="field">
+            <legend>Access</legend>
+            <label className="fine">
+              <input type="radio" name="staff-role" checked={role === "admin"} onChange={() => setRole("admin")} /> Full dashboard
+            </label>
+            <label className="fine">
+              <input type="radio" name="staff-role" checked={role === "teacher"} onChange={() => setRole("teacher")} /> Teacher (Bible quiz results only)
+            </label>
+          </fieldset>
           <div className="btn-row">
             <button type="submit" className="btn btn-primary" disabled={busy || !name || !email}>
               {busy ? "Saving…" : "Add account"}
@@ -133,6 +144,7 @@ export function StaffPanel({ onExpired }: PanelProps) {
                   {member.isCurrentUser && <span className="pill"> You</span>}
                 </strong>
                 <span className="fine">{member.email}</span>
+                <span className="fine">{member.role === "teacher" ? "Teacher · quiz results only" : "Full dashboard"}</span>
                 {member.mustChangePassword && <span className="fine">Waiting to choose a new password</span>}
               </div>
               {!member.isCurrentUser && (

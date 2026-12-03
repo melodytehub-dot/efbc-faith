@@ -8,9 +8,26 @@ import { formatWhen } from "@/lib/format";
 import { AnnouncementPanel, EventsPanel, LivePanel, SermonPanel, type LiveState, type SermonState } from "./AdminPanels";
 import { DirectoryPanel, MinistriesPanel, PastorPanel } from "./PeoplePanels";
 import { BlogPanel, MembershipPanel } from "./BlogPanels";
+import { GalleryPanel, MessagesPanel, QuizQuestionsPanel, QuizResultsPanel } from "./SitePanels";
 import { ChangePasswordForm, StaffPanel, type StaffUser } from "./StaffPanels";
 
-type Tab = "overview" | "live" | "events" | "sermon" | "announcement" | "pastor" | "ministries" | "directory" | "membership" | "blog" | "staff" | "password";
+type Tab =
+  | "overview"
+  | "live"
+  | "events"
+  | "sermon"
+  | "announcement"
+  | "pastor"
+  | "ministries"
+  | "directory"
+  | "membership"
+  | "messages"
+  | "blog"
+  | "gallery"
+  | "quiz"
+  | "questions"
+  | "staff"
+  | "password";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -19,10 +36,14 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "sermon", label: "Featured sermon" },
   { id: "announcement", label: "Announcement" },
   { id: "blog", label: "Blog" },
+  { id: "gallery", label: "Gallery" },
   { id: "pastor", label: "Pastor" },
   { id: "ministries", label: "Ministries and leaders" },
   { id: "directory", label: "Member directory" },
   { id: "membership", label: "Membership applications" },
+  { id: "messages", label: "Contact messages" },
+  { id: "quiz", label: "Bible quiz results" },
+  { id: "questions", label: "Quiz questions" },
   { id: "staff", label: "Staff accounts" },
 ];
 
@@ -105,6 +126,10 @@ export function AdminApp() {
     );
   }
 
+  // Teacher accounts only see quiz results, quiz questions, and their password
+  const visibleTabs = me.role === "teacher" ? TABS.filter((item) => item.id === "quiz" || item.id === "questions") : TABS;
+  const current: Tab = me.role === "teacher" && tab !== "password" && tab !== "quiz" && tab !== "questions" ? "quiz" : tab;
+
   return (
     <div className="admin">
       <header className="admin-top">
@@ -135,11 +160,11 @@ export function AdminApp() {
             </button>
           </div>
           <nav className="admin-nav" aria-label="Admin sections">
-            {TABS.map((item) => (
+            {visibleTabs.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                aria-current={tab === item.id ? "page" : undefined}
+                aria-current={current === item.id ? "page" : undefined}
                 onClick={() => openSection(item.id)}
               >
                 {item.label}
@@ -161,18 +186,22 @@ export function AdminApp() {
         </aside>
 
         <main className="admin-main">
-          {tab === "overview" && <Overview onOpen={openSection} onExpired={expire} />}
-          {tab === "live" && <LivePanel onExpired={expire} />}
-          {tab === "events" && <EventsPanel onExpired={expire} />}
-          {tab === "sermon" && <SermonPanel onExpired={expire} />}
-          {tab === "announcement" && <AnnouncementPanel onExpired={expire} />}
-          {tab === "pastor" && <PastorPanel onExpired={expire} />}
-          {tab === "ministries" && <MinistriesPanel onExpired={expire} />}
-          {tab === "directory" && <DirectoryPanel onExpired={expire} />}
-          {tab === "blog" && <BlogPanel onExpired={expire} />}
-          {tab === "membership" && <MembershipPanel onExpired={expire} />}
-          {tab === "staff" && <StaffPanel onExpired={expire} />}
-          {tab === "password" && (
+          {current === "overview" && <Overview onOpen={openSection} onExpired={expire} />}
+          {current === "live" && <LivePanel onExpired={expire} />}
+          {current === "events" && <EventsPanel onExpired={expire} />}
+          {current === "sermon" && <SermonPanel onExpired={expire} />}
+          {current === "announcement" && <AnnouncementPanel onExpired={expire} />}
+          {current === "pastor" && <PastorPanel onExpired={expire} />}
+          {current === "ministries" && <MinistriesPanel onExpired={expire} />}
+          {current === "directory" && <DirectoryPanel onExpired={expire} />}
+          {current === "blog" && <BlogPanel onExpired={expire} />}
+          {current === "gallery" && <GalleryPanel onExpired={expire} />}
+          {current === "membership" && <MembershipPanel onExpired={expire} />}
+          {current === "messages" && <MessagesPanel onExpired={expire} />}
+          {current === "quiz" && <QuizResultsPanel onExpired={expire} />}
+          {current === "questions" && <QuizQuestionsPanel onExpired={expire} />}
+          {current === "staff" && <StaffPanel onExpired={expire} />}
+          {current === "password" && (
             <ChangePasswordForm forced={false} onDone={(user) => { setMe(user); openSection("overview"); }} onCancel={() => openSection("overview")} onExpired={expire} />
           )}
         </main>
