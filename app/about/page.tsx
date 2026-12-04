@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { church, aboutIntro, coreValues, leadership, mission, vision, verseOfTheDay } from "@/lib/church";
+import { church, aboutIntro, coreValues, leadership, mission, pastor, vision, verseOfTheDay } from "@/lib/church";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -42,6 +42,34 @@ export default function AboutPage() {
           </blockquote>
           <cite>{verseOfTheDay.reference}</cite>
           <p className="chin">{verseOfTheDay.chin}</p>
+        </div>
+      </section>
+
+      <section className="section grid-2" aria-labelledby="pastor-heading">
+        <div className="card">
+          <span className="eyebrow">Our pastor</span>
+          <h2 id="pastor-heading" style={{ marginTop: 16 }}>{pastor.name}</h2>
+          <p style={{ marginTop: 8, color: "var(--muted)" }}>{pastor.role}</p>
+        </div>
+        <div className="card" style={{ display: "grid", gap: 14 }}>
+          {pastor.bio.map((paragraph) => (
+            <p key={paragraph.slice(0, 24)} style={{ color: "var(--muted)" }}>
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="book-heading">
+        <div className="card" style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center", justifyContent: "space-between" }}>
+          <div>
+            <span className="eyebrow">Book</span>
+            <h2 id="book-heading" style={{ marginTop: 12 }}>Dongral i Kuli Phur Pa Diary</h2>
+            <p style={{ marginTop: 8, color: "var(--muted)" }}>PDF, 153 pages</p>
+          </div>
+          <a className="btn btn-primary" href="/books/dongral-i-kuli-phur-pa-diary.pdf" download>
+            Download PDF
+          </a>
         </div>
       </section>
 

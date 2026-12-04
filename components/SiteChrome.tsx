@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Icon, type IconName } from "./Icon";
-import { church } from "@/lib/church";
+import { church, socialLinks } from "@/lib/church";
 import { api } from "@/lib/api";
 
 const SEEN_EVENTS_KEY = "efbc-seen-events";
@@ -344,6 +344,11 @@ export function SiteFooter() {
               {church.emails.map((e) => (
                 <li key={e}>{e}</li>
               ))}
+              <li>
+                <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer">
+                  Facebook
+                </a>
+              </li>
             </ul>
           </div>
           <div>

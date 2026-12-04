@@ -806,3 +806,9 @@ mark { background: rgba(113, 174, 211, 0.35); color: inherit; border-radius: 4px
 .gallery-lightbox { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: rgba(5, 7, 10, 0.92); cursor: zoom-out; }
 .gallery-lightbox img { max-width: min(100%, 1100px); max-height: 86vh; object-fit: contain; border-radius: var(--radius); }
 .gallery-close { position: absolute; top: 16px; right: 16px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+
+/* Prayer requests */
+.prayer-list { list-style: none; display: grid; gap: 16px; padding: 0; margin: 0 0 8px; }
+.prayer-card { display: grid; gap: 10px; }
+.prayer-card p { white-space: pre-wrap; }
+@media (min-width: 720px) { .prayer-list { grid-template-columns: 1fr 1fr; } }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Icon } from "@/components/Icon";
+import { PrayerRequests } from "@/components/PrayerRequests";
 import { church } from "@/lib/church";
 
 export const metadata: Metadata = { title: "Prayer" };
@@ -15,20 +16,22 @@ export default function PrayerPage() {
         <img src="/images/prayer-banner.png" alt="By His wounds we are healed" style={{ objectFit: "cover" }} />
       </div>
 
-      <div className="card" style={{ display: "grid", gap: 18, maxWidth: 640 }}>
-        <h3>Share a prayer request</h3>
-        <p className="muted">
-          Call the church office and we will pray with you.
-        </p>
-        <div className="btn-row btn-pair">
-          <a className="btn btn-primary" href={`tel:${church.phoneLinks[0]}`}>
-            <Icon name="phone" /> {church.phones[0]}
-          </a>
-          <a className="btn btn-ghost" href={`tel:${church.phoneLinks[1]}`}>
-            <Icon name="phone" /> {church.phones[1]}
-          </a>
+      <PrayerRequests />
+
+      <section className="section">
+        <div className="card" style={{ display: "grid", gap: 18, maxWidth: 640 }}>
+          <h3>Prefer to talk?</h3>
+          <p className="muted">Call the church office and we will pray with you.</p>
+          <div className="btn-row btn-pair">
+            <a className="btn btn-ghost" href={`tel:${church.phoneLinks[0]}`}>
+              <Icon name="phone" /> {church.phones[0]}
+            </a>
+            <a className="btn btn-ghost" href={`tel:${church.phoneLinks[1]}`}>
+              <Icon name="phone" /> {church.phones[1]}
+            </a>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

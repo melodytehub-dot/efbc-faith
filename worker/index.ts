@@ -9,6 +9,7 @@ import { listContact, submitContact } from "./contact";
 import { handleGalleryAdmin, listPublicGallery } from "./gallery";
 import { listMembership, submitMembership } from "./membership";
 import { handleQuizQuestionsAdmin, listPublicQuizQuestions, listQuizResults, submitQuizResult } from "./quiz";
+import { handlePrayerAdmin, listPublicPrayers, submitPrayerRequest } from "./prayer";
 import { getPublicPeople, handlePeopleAdmin } from "./people";
 import { handleStaff } from "./staff";
 import {
@@ -167,6 +168,8 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   if (method === "POST" && pathname === "/api/quiz/results") return submitQuizResult(request, env);
   if (method === "GET" && pathname === "/api/gallery") return listPublicGallery(env);
   if (method === "GET" && pathname === "/api/quiz/questions") return listPublicQuizQuestions(env);
+  if (method === "POST" && pathname === "/api/prayers") return submitPrayerRequest(request, env);
+  if (method === "GET" && pathname === "/api/prayers") return listPublicPrayers(env);
 
   if (method === "GET" && pathname.startsWith("/api/media/")) {
     const key = decodeURIComponent(pathname.slice("/api/media/".length));
@@ -222,6 +225,9 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
 
   const galleryResponse = await handleGalleryAdmin(request, env, pathname, method);
   if (galleryResponse) return galleryResponse;
+
+  const prayerResponse = await handlePrayerAdmin(request, env, pathname, method);
+  if (prayerResponse) return prayerResponse;
 
   // Live stream
   if (pathname === "/api/admin/live") {

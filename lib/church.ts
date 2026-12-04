@@ -79,6 +79,22 @@ export const leadership: { name: string; role: string }[] = [
   { name: "Pu. Lai Uk", role: "Church Advisor" },
 ];
 
+export const pastor = {
+  name: "Rev. Dr. Van Bawi Kam",
+  role: "Pastor",
+  bio: [
+    "Rev. Dr. Van Bawi Kam is currently serving as the pastor of Emmanuel Farm Baptist Church in Star City, Arkansas, USA. Before beginning his ministry at Emmanuel Farm Baptist Church, he faithfully served the Lord for over 25 years in various denominations, churches, and Christian educational institutions.",
+    "His ministry journey includes serving as a minister in the Presbyterian Church in Myanmar and teaching at Emmanuel Mission Bible College in Yangon, Myanmar. He also served as a minister at Chin Revival Baptist Church in Omaha, Nebraska, and Chin Evangelical Baptist Church in Indianapolis, Indiana.",
+    "Throughout his years of ministry, Rev. Dr. Van Bawi Kam has demonstrated a deep commitment to preaching God's Word, teaching the Scriptures, and serving others. His passion is to serve the Lord Jesus Christ and His Church above all else. He finds his greatest joy and fulfillment in ministry, particularly in sharing the Gospel, nurturing believers in their faith, and serving the spiritual needs of God's people.",
+    "As a born-again Christian, he is committed to following Christ and faithfully fulfilling the calling God has placed upon his life. His love for Christ and His Church continues to inspire his dedication to pastoral ministry. He considers serving the Lord not merely a profession but a divine calling and a lifelong commitment, and his desire is to glorify God through preaching, teaching, shepherding, and serving the people of God.",
+    "He earned a Bachelor of Theology (B.Th.) and a Bachelor of Arts (B.A.) in Myanmar, a Master of Divinity (M.Div.) in the Philippines, and a Master of Theology (M.Th.) in South Korea. He also earned a Doctor of Ministry (D.Min.) in Chicago, United States, and another Doctor of Ministry (D.Min.) at Malaysia Theological Seminary in Malaysia. He completed a Certificate in Community Development and Civic Empowerment at Chiang Mai University in Chiang Mai, Thailand.",
+  ],
+};
+
+export const socialLinks = {
+  facebook: "https://www.facebook.com/share/1A79DeNJG4/?mibextid=wwXIfr",
+};
+
 export const ministries = [
   "Music Ministry",
   "Youth Ministry",

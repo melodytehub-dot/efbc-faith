@@ -56,6 +56,117 @@ export function MessagesPanel({ onExpired }: PanelProps) {
   );
 }
 
+// ---------- Prayer requests ----------
+
+type PrayerStatus = "pending" | "approved" | "hidden";
+type PrayerRequest = {
+  id: string;
+  topic: string;
+  request: string;
+  name: string | null;
+  status: PrayerStatus;
+  submittedAt: string;
+};
+
+const statusLabel: Record<PrayerStatus, string> = {
+  pending: "Waiting for review",
+  approved: "Posted",
+  hidden: "Hidden",
+};
+
+export function PrayersPanel({ onExpired }: PanelProps) {
+  const [prayers, setPrayers] = useState<PrayerRequest[] | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    api<{ prayers: PrayerRequest[] }>("/api/admin/prayers")
+      .then((data) => setPrayers(data.prayers))
+      .catch((err) => setNotice({ type: "error", text: errorText(err, onExpired) }));
+  }, [onExpired]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function setStatus(item: PrayerRequest, status: PrayerStatus) {
+    setBusyId(item.id);
+    setNotice(null);
+    try {
+      await api(`/api/admin/prayers/${item.id}`, { method: "PATCH", body: { status } });
+      load();
+    } catch (err) {
+      setNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function remove(item: PrayerRequest) {
+    if (!window.confirm("Delete this prayer request? This cannot be undone.")) return;
+    setBusyId(item.id);
+    setNotice(null);
+    try {
+      await api(`/api/admin/prayers/${item.id}`, { method: "DELETE" });
+      load();
+    } catch (err) {
+      setNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  return (
+    <div className="admin-stack">
+      <div className="admin-head">
+        <h1 className="admin-title">Prayer requests</h1>
+      </div>
+      <p className="fine">Posted requests appear on the Prayer page. Hidden requests are kept here only.</p>
+
+      <NoticeBox notice={notice} />
+
+      {prayers === null && !notice && <p className="fine">Loading prayer requests…</p>}
+      {prayers?.length === 0 && (
+        <div className="empty">
+          <h3>No prayer requests yet</h3>
+          <p>Requests sent from the Prayer page will appear here.</p>
+        </div>
+      )}
+
+      {prayers && prayers.length > 0 && (
+        <ul className="admin-list">
+          {prayers.map((item) => (
+            <li key={item.id} className="card admin-row">
+              <div className="admin-row-main">
+                <span className="fine">
+                  {item.topic} · {statusLabel[item.status]} · {formatWhen(item.submittedAt)}
+                </span>
+                <strong>{item.name || "No name given"}</strong>
+                <p style={{ whiteSpace: "pre-wrap" }}>{item.request}</p>
+              </div>
+              <div className="admin-row-actions">
+                {item.status !== "approved" && (
+                  <button type="button" className="btn btn-primary btn-sm" disabled={busyId === item.id} onClick={() => setStatus(item, "approved")}>
+                    Post
+                  </button>
+                )}
+                {item.status !== "hidden" && (
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={busyId === item.id} onClick={() => setStatus(item, "hidden")}>
+                    Hide
+                  </button>
+                )}
+                <button type="button" className="btn btn-ghost btn-sm btn-danger" disabled={busyId === item.id} onClick={() => remove(item)}>
+                  Delete
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 // ---------- Bible quiz results ----------
 
 type QuizResult = {
