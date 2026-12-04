@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { Icon } from "@/components/Icon";
 import { church } from "@/lib/church";
-import type { Family, Leader, Ministry, PeopleData, Pastor } from "@/lib/people";
+import type { Family, PeopleData } from "@/lib/people";
 
 function usePeople() {
   const [data, setData] = useState<PeopleData | null>(null);
@@ -39,81 +39,119 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-function PastorCard({ pastor }: { pastor: Pastor }) {
-  return (
-    <article className="pastor-card">
-      <div className="pastor-photo">
-        {pastor.photoUrl ? <Photo url={pastor.photoUrl} alt={pastor.name} /> : <span className="avatar" aria-hidden="true">{initials(pastor.name)}</span>}
-      </div>
-      <div>
-        {pastor.title && <p className="eyebrow">{pastor.title}</p>}
-        <h2>{pastor.name}</h2>
-        {pastor.bio && <p className="pastor-bio">{pastor.bio}</p>}
-      </div>
-    </article>
-  );
+const TERMS = ["2025 - 2026", "2022 - 2026", "2020 - 2022"];
+const CURRENT_TERM = TERMS[0];
+
+type StaffPerson = { id: string; name: string; role: string; photoUrl: string | null };
+
+function staffFrom(data: PeopleData): StaffPerson[] {
+  const people: StaffPerson[] = [];
+  if (data.pastor) {
+    people.push({ id: "pastor", name: data.pastor.name, role: data.pastor.title ?? "Pastor", photoUrl: data.pastor.photoUrl });
+  }
+  for (const ministry of data.ministries) {
+    for (const leader of ministry.leaders) {
+      people.push({ id: leader.id, name: leader.name, role: leader.role ?? ministry.name, photoUrl: leader.photoUrl });
+    }
+  }
+  return people;
 }
 
-function LeaderCard({ leader }: { leader: Leader }) {
+function TermPicker({ value, onChange }: { value: string; onChange: (term: string) => void }) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <li className="person-card">
-      <div className="person-photo">
-        {leader.photoUrl ? <Photo url={leader.photoUrl} alt={leader.name} /> : <span className="avatar" aria-hidden="true">{initials(leader.name)}</span>}
-      </div>
-      <div className="person-text">
-        <h3>{leader.name}</h3>
-        {leader.role && <p className="fine">{leader.role}</p>}
-        {leader.phone && (
-          <a className="fine" href={`tel:${leader.phone.replace(/[^+\d]/g, "")}`}>
-            {leader.phone}
-          </a>
+    <div className="term-picker">
+      <span className="term-label">Term</span>
+      <div className="term-select">
+        <button type="button" className="term-button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          <span>{value}</span>
+          <svg className="term-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 14l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        {open && (
+          <ul className="term-menu" role="listbox" aria-label="Term">
+            {TERMS.map((term) => {
+              const selected = term === value;
+              return (
+                <li
+                  key={term}
+                  role="option"
+                  aria-selected={selected}
+                  tabIndex={0}
+                  className={selected ? "term-option is-selected" : "term-option"}
+                  onClick={() => {
+                    onChange(term);
+                    setOpen(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onChange(term);
+                      setOpen(false);
+                    }
+                    if (e.key === "Escape") setOpen(false);
+                  }}
+                >
+                  <span>{term}</span>
+                  {selected && (
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         )}
-        {leader.description && <p>{leader.description}</p>}
       </div>
-    </li>
-  );
-}
-
-function MinistryBlock({ ministry }: { ministry: Ministry }) {
-  return (
-    <section className="section" aria-labelledby={`ministry-${ministry.id}`}>
-      <div className="section-head">
-        <div>
-          <h2 id={`ministry-${ministry.id}`}>{ministry.name}</h2>
-        </div>
-      </div>
-      {ministry.leaders.length > 0 ? (
-        <ul className="people-grid">
-          {ministry.leaders.map((leader) => (
-            <LeaderCard key={leader.id} leader={leader} />
-          ))}
-        </ul>
-      ) : (
-        <p className="fine">Leaders for this ministry will appear here.</p>
-      )}
-    </section>
+    </div>
   );
 }
 
 export function LeadershipView() {
   const { data, failed } = usePeople();
+  const [term, setTerm] = useState(CURRENT_TERM);
 
-  if (failed) return <p className="notice notice-error" role="alert">We could not load leadership right now. Please try again later.</p>;
-  if (!data) return <p className="fine">Loading…</p>;
+  if (failed) {
+    return (
+      <div className="wrap">
+        <p className="notice notice-error" role="alert">We could not load leadership right now. Please try again later.</p>
+      </div>
+    );
+  }
+  if (!data) return <div className="wrap"><p className="fine">Loading…</p></div>;
 
-  const withLeaders = data.ministries.filter((m) => m.leaders.length > 0);
+  const staff = term === CURRENT_TERM ? staffFrom(data) : [];
 
   return (
-    <>
-      {data.pastor && (
-        <section className="section" aria-label="Pastor">
-          <PastorCard pastor={data.pastor} />
-        </section>
-      )}
-      {withLeaders.map((ministry) => (
-        <MinistryBlock key={ministry.id} ministry={ministry} />
-      ))}
-    </>
+    <div className="staff-page">
+      <header className="staff-hero">
+        <p className="staff-eyebrow">Leadership</p>
+        <h1>Staff</h1>
+        <TermPicker value={term} onChange={setTerm} />
+      </header>
+      <div className="staff-body">
+        {staff.length > 0 ? (
+          <ul className="staff-grid">
+            {staff.map((person) => (
+              <li key={person.id} className="staff-card">
+                <div className="staff-photo">
+                  {person.photoUrl ? <Photo url={person.photoUrl} alt={person.name} /> : <span className="avatar" aria-hidden="true">{initials(person.name)}</span>}
+                </div>
+                <div className="staff-text">
+                  <h2>{person.name}</h2>
+                  <p>{person.role}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="staff-empty">Staff for this term will appear here.</p>
+        )}
+      </div>
+    </div>
   );
 }
 

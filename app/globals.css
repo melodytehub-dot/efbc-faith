@@ -675,6 +675,63 @@ mark { background: rgba(113, 174, 211, 0.35); color: inherit; border-radius: 4px
   .people-grid > * { scroll-snap-align: start; }
 }
 
+/* Leadership staff directory */
+.staff-page { color: var(--text); }
+.staff-hero {
+  position: relative; overflow: hidden; text-align: center;
+  padding: clamp(72px, 12vw, 120px) 20px clamp(56px, 8vw, 80px);
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(520px 320px at 50% -10%, rgba(113, 174, 211, 0.16), transparent 70%),
+    var(--bg-deep);
+}
+.staff-eyebrow { margin: 0; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase; color: var(--accent-hi); }
+.staff-hero h1 { margin: 14px 0 0; font-size: clamp(2.6rem, 9vw, 3.6rem); font-weight: 800; line-height: 1.05; color: var(--text); }
+.term-picker {
+  display: inline-flex; align-items: center; margin-top: 36px; padding: 6px; max-width: 100%;
+  border-radius: 999px; background: var(--surface); border: 1px solid var(--line-strong);
+}
+.term-label { flex: none; white-space: nowrap; padding: 0 20px 0 16px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+.term-select { position: relative; flex: 1 1 220px; min-width: 0; }
+.term-button {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; min-width: 0;
+  padding: 12px 20px 12px 26px; border: 1px solid var(--line-strong); border-radius: 999px;
+  background: var(--surface-2); color: var(--text);
+  font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+}
+.term-button:hover { background: rgba(113, 174, 211, 0.12); }
+.term-button:focus-visible, .term-option:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 3px; }
+.term-chevron { width: 20px; height: 20px; color: var(--accent-hi); flex: none; }
+.term-menu {
+  position: absolute; z-index: 20; top: calc(100% + 14px); left: -24px; right: -24px;
+  list-style: none; margin: 0; padding: 8px; border-radius: 18px; background: #0a0e14; border: 1px solid var(--line); text-align: left;
+  box-shadow: var(--shadow);
+}
+.term-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px;
+  border-radius: 12px; font-size: 1rem; font-weight: 700; color: var(--muted); cursor: pointer;
+}
+.term-option:hover { color: var(--text); background: var(--surface-2); }
+.term-option.is-selected { color: var(--text); background: rgba(113, 174, 211, 0.18); }
+.term-option svg { width: 20px; height: 20px; color: var(--accent-hi); flex: none; }
+.staff-body { padding: clamp(32px, 5vw, 56px) 20px clamp(72px, 10vw, 104px); }
+.staff-grid {
+  list-style: none; margin: 0 auto; padding: 0; max-width: var(--max);
+  display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 900px) { .staff-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; } }
+.staff-card {
+  margin: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 18px; background: var(--card); border: 1px solid var(--line);
+}
+.staff-photo { aspect-ratio: 1 / 1; background: var(--bg-deep); overflow: hidden; }
+.staff-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; filter: grayscale(0.15); }
+.staff-photo .avatar { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; color: var(--accent-hi); }
+.staff-text { display: grid; gap: 8px; padding: 16px 12px 20px; text-align: center; }
+.staff-text h2 { margin: 0; font-size: clamp(1rem, 2.4vw, 1.12rem); font-weight: 800; line-height: 1.25; letter-spacing: 0; color: var(--text); }
+.staff-text p { margin: 0; font-size: 0.8rem; font-weight: 700; line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-hi); }
+.staff-empty { margin: 0; padding: 40px 0; text-align: center; color: var(--muted); }
+
 .ministry-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: 1fr; }
 @media (min-width: 620px) { .ministry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1000px) { .ministry-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
