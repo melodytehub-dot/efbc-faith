@@ -47,6 +47,9 @@ export default function AboutPage() {
 
       <section className="section grid-2" aria-labelledby="pastor-heading">
         <div className="card">
+          <div className="photo" style={{ aspectRatio: "4 / 5", marginBottom: 20 }}>
+            <img src="/images/pastor.jpg" alt="Rev. Dr. Van Bawi Kam" style={{ objectPosition: "50% 20%" }} />
+          </div>
           <span className="eyebrow">Our pastor</span>
           <h2 id="pastor-heading" style={{ marginTop: 16 }}>{pastor.name}</h2>
           <p style={{ marginTop: 8, color: "var(--muted)" }}>{pastor.role}</p>

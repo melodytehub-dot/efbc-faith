@@ -57,7 +57,7 @@ export default function ContactPage() {
             </div>
           </div>
           <div className="photo" style={{ aspectRatio: "4 / 3" }}>
-            <img src="/images/contact.jpg" alt="A pastor speaking from the pulpit" />
+            <img src="/images/contact.jpg" alt="A pastor speaking from the pulpit" style={{ objectPosition: "50% 10%" }} />
           </div>
         </div>
 
