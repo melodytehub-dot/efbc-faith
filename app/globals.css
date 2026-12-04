@@ -678,7 +678,7 @@ mark { background: rgba(113, 174, 211, 0.35); color: inherit; border-radius: 4px
 /* Leadership staff directory */
 .staff-page { color: var(--text); }
 .staff-hero {
-  position: relative; overflow: hidden; text-align: center;
+  position: relative; z-index: 3; text-align: center;
   padding: clamp(72px, 12vw, 120px) 20px clamp(56px, 8vw, 80px);
   border-bottom: 1px solid var(--line);
   background:

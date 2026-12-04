@@ -39,7 +39,7 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-const TERMS = ["2025 - 2026", "2022 - 2026", "2020 - 2022"];
+const TERMS = ["2025 - 2026"];
 const CURRENT_TERM = TERMS[0];
 
 type StaffPerson = { id: string; name: string; role: string; photoUrl: string | null };
