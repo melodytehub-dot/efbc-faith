@@ -18,6 +18,7 @@ const items = [
   { href: "/give", title: "Give", sub: "Support the church" },
   { href: "/about", title: "About", sub: "Who we are" },
   { href: "/contact", title: "Contact", sub: "Address and phone" },
+  { href: "/gallery", title: "Gallery", sub: "Photos from church life" },
 ];
 
 export default function MorePage() {

@@ -315,21 +315,44 @@ export function TabBar() {
   );
 }
 
+const footerPages = [
+  { title: "Pages", links: [["Our Team", "/leadership/"], ["Sermons", "/sermons/"], ["About Us", "/about/"], ["Our Ministries", "/ministries/"]] },
+  { title: "Quick Access", links: [["Give", "/give/"], ["Prayer request", "/prayer/"], ["Contact us", "/contact/"]] },
+  { title: "Resources", links: [["Church events", "/events/"], ["Blog", "/blog/"]] },
+] as const;
+
+function FooterCross() {
+  return (
+    <svg className="footer-cross" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M7 1h2v6h6v2H9v6H7V9H1V7h6z" />
+    </svg>
+  );
+}
+
 export function SiteFooter() {
   const pathname = usePathname() || "/";
   if (pathname.startsWith("/admin")) return null;
   return (
     <footer className="footer">
       <div className="wrap">
-        <div className="footer-grid">
-          <div>
-            <Logo size="lg" />
-            <p className="muted" style={{ marginTop: 16, maxWidth: "44ch" }}>
-              A Burmese Chin congregation in Star City, Arkansas. Worship in English and Chin.
-            </p>
-          </div>
-          <div>
-            <h4>Visit</h4>
+        <Logo size="lg" />
+        <h2 className="footer-title">A Sacred Place of Worship, Faith, Deep Connection.</h2>
+        <p className="footer-lede">
+          Reach out for prayer requests, service times, or general questions. You can contact us by phone or email, or stop by the church.
+        </p>
+        <div className="footer-follow">
+          <span>Follow us</span>
+          <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer">
+            Facebook
+          </a>
+        </div>
+
+        <div className="footer-sections">
+          <details className="footer-acc">
+            <summary>
+              Contact us
+              <FooterCross />
+            </summary>
             <ul>
               <li>
                 <a href={church.mapsUrl} target="_blank" rel="noopener noreferrer">
@@ -342,44 +365,33 @@ export function SiteFooter() {
                 </li>
               ))}
               {church.emails.map((e) => (
-                <li key={e}>{e}</li>
+                <li key={e}>
+                  <a href={`mailto:${e}`}>{e}</a>
+                </li>
               ))}
-              <li>
-                <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer">
-                  Facebook
-                </a>
-              </li>
             </ul>
-          </div>
-          <div>
-            <h4>Explore</h4>
-            <ul>
-              <li>
-                <Link href="/bible">Bible</Link>
-              </li>
-              <li>
-                <Link href="/hymns">Hymns and readings</Link>
-              </li>
-              <li>
-                <Link href="/sermons">Sermons</Link>
-              </li>
-              <li>
-                <Link href="/live">Watch live</Link>
-              </li>
-              <li>
-                <Link href="/ministries">Ministries</Link>
-              </li>
-              <li>
-                <Link href="/give">Give</Link>
-              </li>
-              <li>
-                <Link href="/prayer">Prayer request</Link>
-              </li>
-            </ul>
-          </div>
+          </details>
+          {footerPages.map((group) => (
+            <details className="footer-acc" key={group.title}>
+              <summary>
+                {group.title}
+                <FooterCross />
+              </summary>
+              <ul>
+                {group.links.map(([label, href]) => (
+                  <li key={href}>
+                    <a href={href}>{label}</a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
         </div>
-        <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} {church.name}</span>
+
+        <div className="footer-legal">
+          <span>
+            © {new Date().getFullYear()} {church.name}. All rights reserved.
+          </span>
         </div>
       </div>
     </footer>
