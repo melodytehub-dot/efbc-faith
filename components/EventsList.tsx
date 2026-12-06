@@ -14,19 +14,19 @@ export type PublicEvent = {
   coverUrl: string | null;
 };
 
-export function EventsList() {
+export function EventsList({ preview = false }: { preview?: boolean }) {
   const [events, setEvents] = useState<PublicEvent[] | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
-    api<{ events: PublicEvent[] }>("/api/events")
-      .then((data) => active && setEvents(data.events))
+    api<{ events: PublicEvent[] }>(preview ? "/api/events?limit=3" : "/api/events")
+      .then(({ events }) => active && setEvents(preview ? events.slice(0, 3) : events))
       .catch(() => active && setFailed(true));
     return () => {
       active = false;
     };
-  }, []);
+  }, [preview]);
 
   if (failed) {
     return (
@@ -38,7 +38,7 @@ export function EventsList() {
   }
 
   if (!events) {
-    return <div className="event-grid" aria-busy="true" />;
+    return <p className="muted" role="status">Loading events…</p>;
   }
 
   if (events.length === 0) {
@@ -47,6 +47,22 @@ export function EventsList() {
         <h3>No upcoming events yet</h3>
         <p>New dates will appear here once they are scheduled.</p>
       </div>
+    );
+  }
+
+  if (preview) {
+    return (
+      <ul className="event-grid home-events-grid">
+        {events.map((event) => (
+          <li key={event.id} className="event-card">
+            <div className="event-body">
+              <time className="event-when" dateTime={event.startsAt}>{formatWhen(event.startsAt, event.endsAt)}</time>
+              <h3>{event.title}</h3>
+              {event.location && <p className="event-where">{event.location}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
     );
   }
 

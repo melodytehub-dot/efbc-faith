@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { BlogList } from "@/components/BlogList";
+import { EventsList } from "@/components/EventsList";
 import { Greeting } from "@/components/Greeting";
 import { Icon, type IconName } from "@/components/Icon";
 import { church, verseOfTheDay } from "@/lib/church";
@@ -20,6 +22,13 @@ const tiles: { href: string; label: string; sub: string; icon: IconName; live?: 
   { href: "/more", label: "More", sub: "Hymns, events, giving", icon: "more" },
 ];
 
+const weeklyServices = [
+  { name: "Sunday Service", schedule: "Sunday, 12:00–2:00 PM" },
+  { name: "Church Prayer", schedule: "Tuesday, 5:00 PM" },
+  { name: "Women’s Ministry Prayer", schedule: "Wednesday, 5:00 PM" },
+  { name: "E & M Worship Service", schedule: "Thursday, 5:00 PM" },
+];
+
 export default function Home() {
   return (
     <div className="wrap">
@@ -31,39 +40,34 @@ export default function Home() {
             ))}
           </div>
           <Greeting />
-          <h1>Hope in Jesus Christ</h1>
-          <p>
-            Experience God&apos;s love and grace, uniting you through hope and healing. Come as you
-            are, and leave with hope.
-          </p>
+          <h1>{church.name}</h1>
+          <p>Hope in Jesus Christ. Worship with us in {church.city}.</p>
           <div className="btn-row btn-pair">
-            <Link href="/live" className="btn btn-primary">
+            <a href="#weekly-services" className="btn btn-primary">
+              <Icon name="calendar" /> See service times
+            </a>
+            <Link href="/live/" className="btn btn-ghost">
               <Icon name="play" /> Watch live
-            </Link>
-            <Link href="/bible" className="btn btn-ghost">
-              Read the Bible
             </Link>
           </div>
         </div>
 
         <div className="home-side">
           <nav className="tiles" aria-label="Explore">
-            {tiles.map((t) => (
-              <Link key={t.href} href={t.href} className={`tile${t.live ? " is-live" : ""}`}>
+            {tiles.map((tile) => (
+              <Link key={tile.href} href={tile.href} className={`tile${tile.live ? " is-live" : ""}`}>
                 <span className="tile-ic">
-                  <Icon name={t.icon} className="ic-lg" />
+                  <Icon name={tile.icon} className="ic-lg" />
                 </span>
                 <span>
-                  <span className="tile-label" style={{ display: "block" }}>
-                    {t.label}
-                  </span>
-                  <span className="tile-sub">{t.sub}</span>
+                  <span className="tile-label">{tile.label}</span>
+                  <span className="tile-sub">{tile.sub}</span>
                 </span>
               </Link>
             ))}
           </nav>
 
-          <figure className="verse" style={{ margin: 0 }}>
+          <figure className="verse home-verse">
             <blockquote>
               <p>&ldquo;{verseOfTheDay.english}&rdquo;</p>
             </blockquote>
@@ -73,66 +77,50 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section welcome-band reveal">
-        <div className="stack">
-          <h2>Welcome to our church family</h2>
-          <p className="lede">
-            We are a Burmese Chin church in Star City, Arkansas. Whether you are visiting for the first
-            time or have been with us for years, you are welcome here.
-          </p>
-          <p className="muted">
-            &ldquo;He heals the brokenhearted and binds up their wounds.&rdquo; Psalm 147:3
-          </p>
-          <div className="btn-row btn-pair" style={{ marginTop: 22 }}>
-            <Link href="/about" className="btn btn-ghost">
-              About our church
-            </Link>
-            <Link href="/contact" className="btn btn-ghost">
-              Plan a visit
-            </Link>
+      <section className="section home-visit" aria-labelledby="weekly-services">
+        <div className="home-visit-intro">
+          <h2 id="weekly-services">Weekly service schedule</h2>
+          <p className="lede">Join our Burmese Chin congregation for worship in English and Chin.</p>
+          <address>{church.address.line1}<br />{church.address.cityLine}</address>
+          <div className="btn-row btn-pair">
+            <a href={church.mapsUrl} className="btn btn-ghost">
+              <Icon name="pin" /> View on map
+            </a>
+            <Link href="/about/" className="btn btn-ghost">About our church</Link>
           </div>
         </div>
-        <div className="photo" style={{ aspectRatio: "4 / 3" }}>
-          <img src="/images/congregation.jpg" alt="Members of the congregation gathered together" />
+        <div className="card home-service-card">
+          <p className="fine">All times are Central Time.</p>
+          <dl className="home-services">
+            {weeklyServices.map((service) => (
+              <div key={service.name}>
+                <dt>{service.name}</dt>
+                <dd>{service.schedule}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="muted"><Link href="/contact/">Contact the church</Link> for Bible Study and Worship Practice times.</p>
         </div>
       </section>
 
-      <section className="section reveal">
+      <section className="section home-preview" aria-labelledby="home-events">
         <div className="section-head">
-          <div>
-            <h2>Our mission</h2>
-            <p>
-              We gather to worship God and grow together in faith as Burmese Chin believers.
-            </p>
-          </div>
-          <Link href="/about" className="btn btn-ghost">
-            Read our story
+          <h2 id="home-events">Upcoming events</h2>
+          <Link href="/events/" className="section-link">
+            View all events <Icon name="arrow-right" />
           </Link>
         </div>
+        <EventsList preview />
       </section>
 
-      <section className="section reveal" style={{ paddingBottom: 8 }}>
-        <div className="card" style={{ display: "grid", gap: 18 }}>
-          <div className="info-item">
-            <span className="tile-ic">
-              <Icon name="pin" />
-            </span>
-            <div>
-              <b>Visit us</b>
-              <span className="muted">
-                {church.address.line1}, {church.address.cityLine}
-              </span>
-            </div>
-          </div>
-          <div className="btn-row btn-pair">
-            <a className="btn btn-primary" href={`tel:${church.phoneLinks[0]}`}>
-              <Icon name="phone" /> Call us
-            </a>
-            <a className="btn btn-ghost" href="/contact/">
-              <Icon name="mail" /> Contact us
-            </a>
-          </div>
+      <section className="section home-preview" aria-labelledby="home-blog">
+        <div className="section-head">
+          <h2 id="home-blog">From the blog</h2>
+          <Link href="/blog/" className="section-link">
+            View all articles <Icon name="arrow-right" />
+          </Link>
         </div>
+        <BlogList preview />
       </section>
     </div>
   );

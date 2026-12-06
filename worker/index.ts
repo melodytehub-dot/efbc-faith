@@ -124,6 +124,11 @@ async function parseEventInput(body: Json) {
 
 // ---------- Routes ----------
 
+function publicListLimit(url: URL, max: number): number {
+  const limit = Number(url.searchParams.get("limit"));
+  return Number.isInteger(limit) && limit > 0 ? Math.min(limit, max) : max;
+}
+
 async function handleApi(request: Request, env: Env, url: URL): Promise<Response> {
   const { pathname } = url;
   const method = request.method;
@@ -146,8 +151,8 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
 
   if (method === "GET" && pathname === "/api/events") {
     const { results } = await db
-      .prepare("SELECT * FROM events WHERE published = 1 AND starts_at >= ? ORDER BY starts_at ASC LIMIT 60")
-      .bind(todayChicago())
+      .prepare("SELECT * FROM events WHERE published = 1 AND starts_at >= ? ORDER BY starts_at ASC LIMIT ?")
+      .bind(todayChicago(), publicListLimit(url, 60))
       .all<EventRow>();
     return json({ events: results.map(toEvent) });
   }
@@ -156,7 +161,9 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     return json(await getPublicPeople(db));
   }
 
-  if (method === "GET" && pathname === "/api/blog") return json(await getPublicPosts(db));
+  if (method === "GET" && pathname === "/api/blog") {
+    return json(await getPublicPosts(db, publicListLimit(url, 100)));
+  }
 
   if (method === "GET" && pathname.startsWith("/api/blog/")) {
     const found = await getPublicPost(db, decodeURIComponent(pathname.slice("/api/blog/".length)));

@@ -45,9 +45,10 @@ function toAdmin(row: PostRow) {
   };
 }
 
-export async function getPublicPosts(db: D1Database) {
+export async function getPublicPosts(db: D1Database, limit: number) {
   const { results } = await db
-    .prepare("SELECT * FROM blog_posts WHERE published = 1 ORDER BY published_at DESC LIMIT 100")
+    .prepare("SELECT * FROM blog_posts WHERE published = 1 ORDER BY published_at DESC LIMIT ?")
+    .bind(limit)
     .all<PostRow>();
   return { posts: results.map(toPublic) };
 }

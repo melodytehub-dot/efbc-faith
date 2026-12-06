@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Icon } from "@/components/Icon";
 import { church } from "@/lib/church";
 
-export const metadata: Metadata = { title: "Give" };
+export const metadata: Metadata = {
+  title: "Give",
+  description: "Ways to give to Emmanuel Farm Baptist Church, including offerings, tithes, missions, the church building, and ministries.",
+};
 
 const ways = [
   {
     name: "Offering",
-    text: "Gifts brought during worship, as a way of thanking God for his goodness.",
+    text: "Give an offering during worship as an expression of thanks to God.",
   },
   {
     name: "Tithe",
@@ -15,15 +19,15 @@ const ways = [
   },
   {
     name: "Mission",
-    text: "Support for mission work and outreach beyond our own congregation.",
+    text: "Support mission work and outreach beyond our congregation.",
   },
   {
     name: "Building",
-    text: "Gifts toward the church building and its upkeep.",
+    text: "Give toward the church building and its upkeep.",
   },
   {
     name: "Donate for ministries",
-    text: "Support for the ministries of the church and the people they serve.",
+    text: "Support the work of our church ministries, including music, youth, children, and women’s ministries.",
   },
 ];
 
@@ -32,37 +36,37 @@ export default function GivePage() {
     <div className="wrap">
       <header className="page-head">
         <h1>Give</h1>
-        <p className="lede">
-          Five ways to support the church. Contact the church office to give or to ask how your gift is used.
-        </p>
+        <a className="give-jump" href="#giving-zelle">Find the Zelle QR code</a>
       </header>
 
-      <section className="section" aria-label="Ways to give">
-        <div className="give-grid">
-          {ways.map((way, index) => (
-            <article className="card give-card" key={way.name}>
-              <span className="give-num">{String(index + 1).padStart(2, "0")}</span>
-              <h2>{way.name}</h2>
-              <p>{way.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <div className="give-layout">
+        <section aria-labelledby="giving-ways">
+          <h2 id="giving-ways">Ways to give</h2>
+          <dl className="give-ways">
+            {ways.map((way) => (
+              <div key={way.name}>
+                <dt>{way.name}</dt>
+                <dd>{way.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      <div className="card" style={{ maxWidth: 640, display: "grid", gap: 18 }}>
-        <div className="info-item">
-          <span className="tile-ic">
-            <Icon name="heart" />
-          </span>
-          <div>
-            <b>Church office</b>
-          </div>
-        </div>
-        <div className="btn-row">
-          <a className="btn btn-primary" href={`tel:${church.phoneLinks[0]}`}>
-            <Icon name="phone" /> Call the office
+        <section className="card give-zelle" aria-labelledby="giving-zelle">
+          <h2 id="giving-zelle">Give through Zelle</h2>
+          <p>Scan this QR code to give to {church.name}.</p>
+          <Image
+            className="give-qr"
+            src="/images/giving-zelle.jpg"
+            alt={`Zelle giving QR code for ${church.name}`}
+            width={1290}
+            height={1715}
+          />
+          <p>Questions about giving or where to direct your gift?</p>
+          <a className="btn btn-ghost" href={`tel:${church.phoneLinks[0]}`}>
+            <Icon name="phone" /> Call the church office
           </a>
-        </div>
+        </section>
       </div>
     </div>
   );
