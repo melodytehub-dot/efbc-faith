@@ -4,6 +4,7 @@
 // events, announcements, featured sermon, photos, staff accounts, and the admin dashboard.
 
 import { changePassword, clearSessionCookie, currentStaff, login } from "./auth";
+import { BULLETIN_KEY_RE, getPublicBulletins, handleBulletinAdmin } from "./bulletins";
 import { getPublicPost, getPublicPosts, handleBlogAdmin } from "./blog";
 import { listContact, submitContact } from "./contact";
 import { handleGalleryAdmin, listPublicGallery } from "./gallery";
@@ -165,6 +166,8 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     return json(await getPublicPosts(db, publicListLimit(url, 100)));
   }
 
+  if (method === "GET" && pathname === "/api/bulletins") return getPublicBulletins(env);
+
   if (method === "GET" && pathname.startsWith("/api/blog/")) {
     const found = await getPublicPost(db, decodeURIComponent(pathname.slice("/api/blog/".length)));
     return found ? json(found) : fail("That article could not be found.", 404);
@@ -180,7 +183,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
 
   if (method === "GET" && pathname.startsWith("/api/media/")) {
     const key = decodeURIComponent(pathname.slice("/api/media/".length));
-    if (!MEDIA_KEY_RE.test(key)) return fail("Not found", 404);
+    if (!MEDIA_KEY_RE.test(key) && !BULLETIN_KEY_RE.test(key)) return fail("Not found", 404);
     const object = await env.MEDIA.get(key);
     if (!object) return fail("Not found", 404);
     const headers = new Headers();
@@ -232,6 +235,9 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
 
   const galleryResponse = await handleGalleryAdmin(request, env, pathname, method);
   if (galleryResponse) return galleryResponse;
+
+  const bulletinResponse = await handleBulletinAdmin(request, env, pathname, method);
+  if (bulletinResponse) return bulletinResponse;
 
   const prayerResponse = await handlePrayerAdmin(request, env, pathname, method);
   if (prayerResponse) return prayerResponse;

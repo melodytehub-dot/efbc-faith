@@ -93,6 +93,7 @@ export const pastor = {
 
 export const socialLinks = {
   facebook: "https://www.facebook.com/share/1A79DeNJG4/?mibextid=wwXIfr",
+  instagram: "https://www.instagram.com/efbcmino/",
 };
 
 export const ministries = [

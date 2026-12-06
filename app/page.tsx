@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BlogList } from "@/components/BlogList";
+import { Bulletins } from "@/components/Bulletins";
 import { EventsList } from "@/components/EventsList";
 import { Greeting } from "@/components/Greeting";
 import { Icon, type IconName } from "@/components/Icon";
@@ -100,6 +101,7 @@ export default function Home() {
             ))}
           </dl>
         </div>
+        <Bulletins />
       </section>
 
       <section className="section home-preview" aria-labelledby="home-events">

@@ -344,8 +344,31 @@ p { margin: 0; }
 .home-visit-intro { display: grid; gap: 16px; }
 #weekly-services { scroll-margin-top: 90px; }
 .home-visit address { font-style: normal; }
-.home-service-card { min-width: 0; }
+.home-service-card { min-width: 0; animation: scheduleGlow 3.6s ease-in-out infinite; }
 .home-service-card .fine { color: var(--muted); }
+@keyframes scheduleGlow {
+  0%, 100% { box-shadow: var(--shadow), 0 0 0 1px rgba(143, 203, 232, 0.28), 0 0 18px -6px rgba(113, 174, 211, 0.35); }
+  50% { box-shadow: var(--shadow), 0 0 0 1px rgba(143, 203, 232, 0.6), 0 0 42px -4px rgba(113, 174, 211, 0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-service-card { animation: none; }
+}
+.home-bulletins { grid-column: 1 / -1; display: grid; gap: 12px; }
+.bulletin-card {
+  display: flex; align-items: center; gap: 14px; min-width: 0; padding: 18px; text-decoration: none; color: inherit;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.bulletin-card:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+.bulletin-ic {
+  width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none;
+  background: rgba(255, 236, 210, 0.08); color: var(--accent-hi);
+}
+.bulletin-text { display: grid; gap: 2px; min-width: 0; }
+.bulletin-label { font-weight: 650; }
+.bulletin-action { font-size: 14px; color: var(--accent-hi); }
+@media (min-width: 560px) {
+  .home-bulletins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .home-services { margin: 10px 0 16px; }
 .home-services > div {
   display: grid;

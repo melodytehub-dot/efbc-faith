@@ -345,6 +345,9 @@ export function SiteFooter() {
           <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer">
             Facebook
           </a>
+          <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer">
+            Instagram
+          </a>
         </div>
 
         <div className="footer-sections">

@@ -431,6 +431,143 @@ export function GalleryPanel({ onExpired }: PanelProps) {
   );
 }
 
+// ---------- Bulletins (PDF) ----------
+
+type PublicBulletin = { name: string; url: string; updatedAt: string };
+type BulletinsState = { sunday: PublicBulletin | null; em: PublicBulletin | null };
+
+const bulletinSlots = [
+  { key: "sunday", label: "Sunday Bulletin" },
+  { key: "em", label: "E & M Bulletin" },
+] as const;
+
+export function BulletinsPanel({ onExpired }: PanelProps) {
+  const [data, setData] = useState<BulletinsState | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  const load = useCallback(
+    () =>
+      api<BulletinsState>("/api/admin/bulletins")
+        .then((found) => setData(found))
+        .catch((err) => setNotice({ type: "error", text: errorText(err, onExpired) })),
+    [onExpired],
+  );
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  return (
+    <div className="admin-stack">
+      <div className="admin-head">
+        <h1 className="admin-title">Bulletins</h1>
+        <p className="fine">Upload each week&apos;s PDF here. A new upload replaces the one showing on the website.</p>
+      </div>
+
+      <NoticeBox notice={notice} />
+
+      {data === null && !notice && <p className="fine">Loading bulletins…</p>}
+
+      {data &&
+        bulletinSlots.map((slot) => (
+          <BulletinSlotForm
+            key={slot.key}
+            slot={slot.key}
+            label={slot.label}
+            current={data[slot.key]}
+            onChanged={load}
+            onNotice={setNotice}
+            onExpired={onExpired}
+          />
+        ))}
+    </div>
+  );
+}
+
+function BulletinSlotForm({
+  slot,
+  label,
+  current,
+  onChanged,
+  onNotice,
+  onExpired,
+}: {
+  slot: "sunday" | "em";
+  label: string;
+  current: PublicBulletin | null;
+  onChanged: () => void;
+  onNotice: (notice: Notice | null) => void;
+  onExpired: () => void;
+}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [inputKey, setInputKey] = useState(0);
+  const [busy, setBusy] = useState(false);
+
+  async function upload(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!file) return;
+    setBusy(true);
+    onNotice(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      await api(`/api/admin/bulletins/${slot}`, { form });
+      setFile(null);
+      setInputKey((k) => k + 1);
+      onNotice({ type: "ok", text: `${label} updated.` });
+      onChanged();
+    } catch (err) {
+      onNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove() {
+    if (!window.confirm(`Remove the ${label} from the website?`)) return;
+    setBusy(true);
+    onNotice(null);
+    try {
+      await api(`/api/admin/bulletins/${slot}`, { method: "DELETE" });
+      onNotice({ type: "ok", text: `${label} removed.` });
+      onChanged();
+    } catch (err) {
+      onNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="card admin-card-body admin-form" onSubmit={upload}>
+      <h3>{label}</h3>
+      <p className="fine">{current ? `Showing: ${current.name} (uploaded ${formatWhen(current.updatedAt)})` : "Nothing is showing on the website yet."}</p>
+      <div className="admin-form-grid">
+        <div className="field">
+          <label htmlFor={`bulletin-${slot}`}>PDF file (up to 8 MB)</label>
+          <input
+            key={inputKey}
+            id={`bulletin-${slot}`}
+            type="file"
+            accept="application/pdf"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          />
+        </div>
+        <div className="btn-row">
+          <button type="submit" className="btn btn-primary" disabled={busy || !file}>
+            {busy ? "Uploading…" : "Upload PDF"}
+          </button>
+          {current && (
+            <button type="button" className="btn btn-ghost btn-danger" disabled={busy} onClick={remove}>
+              Remove
+            </button>
+          )}
+        </div>
+      </div>
+    </form>
+  );
+}
+
 // ---------- Teacher-written quiz questions ----------
 
 type CustomQuestion = { id: string; question: string; answer: string; wrong: string[]; authorName: string };
