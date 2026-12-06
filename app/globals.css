@@ -239,7 +239,7 @@ p { margin: 0; }
 .btn-ghost { background: var(--surface-2); border-color: var(--line-strong); color: var(--text); }
 .btn-ghost:hover { background: rgba(255, 236, 210, 0.12); }
 .btn-sm { padding: 9px 14px; font-size: 14px; }
-.btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 @media (max-width: 599px) {
   .btn { white-space: normal; text-align: center; line-height: 1.25; overflow-wrap: anywhere; }
   .btn-row.btn-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px; }
@@ -679,6 +679,8 @@ mark { background: rgba(113, 174, 211, 0.35); color: inherit; border-radius: 4px
 .admin-card-body { padding: 24px; display: grid; gap: 18px; }
 .admin-form-grid { display: grid; gap: 18px; grid-template-columns: 1fr; }
 @media (min-width: 620px) { .admin-form-grid { grid-template-columns: 1fr 1fr; } }
+.admin-form .btn-row { grid-column: 1 / -1; align-items: center; justify-content: flex-start; }
+.admin-form .btn-row .btn { flex: 0 0 auto; height: auto; }
 .admin-grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
 @media (min-width: 620px) { .admin-grid { grid-template-columns: 1fr 1fr; } }
 .admin-stat { padding: 22px; display: grid; gap: 8px; justify-items: start; }
