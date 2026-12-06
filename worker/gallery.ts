@@ -48,6 +48,36 @@ export async function handleGalleryAdmin(request: Request, env: Env, pathname: s
     return json({ ok: true }, 201);
   }
 
+  // Rename an album, or move its photos into an existing one. An empty name is the ungrouped photos.
+  if (pathname === "/api/admin/gallery/albums" && method === "PATCH") {
+    const body = await readJson(request);
+    const from = str(body?.from ?? "", 80);
+    const to = str(body?.to ?? "", 80);
+    if (from === null || to === null) return fail("Album names can be up to 80 characters.");
+    const fromValue = from || null;
+    const toValue = to || null;
+    if (fromValue === toValue) return json({ ok: true });
+    if (toValue) {
+      const clash = await env.DB.prepare("SELECT 1 FROM gallery_items WHERE album = ? LIMIT 1").bind(toValue).first();
+      if (clash) return fail("There is already an album with that name. Pick another name, or move the photos into it.");
+    }
+    await env.DB.prepare("UPDATE gallery_items SET album = ? WHERE album IS ?").bind(toValue, fromValue).run();
+    return json({ ok: true });
+  }
+
+  // Remove a whole album with its photos.
+  if (pathname === "/api/admin/gallery/albums" && method === "DELETE") {
+    const raw = new URL(request.url).searchParams.get("name") ?? "";
+    const name = str(raw, 80);
+    if (name === null) return fail("That album could not be found.", 404);
+    const album = name || null;
+    const { results } = await env.DB.prepare("SELECT photo_key FROM gallery_items WHERE album IS ?").bind(album).all<{ photo_key: string }>();
+    if (results.length === 0) return fail("That album could not be found.", 404);
+    await env.DB.prepare("DELETE FROM gallery_items WHERE album IS ?").bind(album).run();
+    await Promise.all(results.map((row) => env.MEDIA.delete(row.photo_key)));
+    return json({ ok: true, removed: results.length });
+  }
+
   const match = pathname.match(/^\/api\/admin\/gallery\/([0-9a-f-]{36})$/);
   if (match && method === "DELETE") {
     const row = await env.DB.prepare("SELECT photo_key FROM gallery_items WHERE id = ?").bind(match[1]).first<{ photo_key: string }>();

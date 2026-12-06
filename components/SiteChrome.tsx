@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Icon, type IconName } from "./Icon";
+import { FooterCopy, useSiteSettings } from "./SiteText";
 import { church, socialLinks } from "@/lib/church";
 import { api } from "@/lib/api";
 
@@ -102,10 +103,11 @@ function isActive(pathname: string, href: string) {
 }
 
 function Logo({ size = "sm" }: { size?: "sm" | "lg" }) {
+  const settings = useSiteSettings();
   return (
     <img
       className={`brand-logo brand-logo-${size}`}
-      src="/images/logo-full.png"
+      src={settings?.logoUrl || "/images/logo-full.png"}
       alt={church.name}
       width={1500}
       height={508}
@@ -336,10 +338,10 @@ export function SiteFooter() {
     <footer className="footer">
       <div className="wrap">
         <Logo size="lg" />
-        <h2 className="footer-title">A Sacred Place of Worship, Faith, Deep Connection.</h2>
-        <p className="footer-lede">
-          Reach out for prayer requests, service times, or general questions. You can contact us by phone or email, or stop by the church.
-        </p>
+        <FooterCopy
+          title="A Sacred Place of Worship, Faith, Deep Connection."
+          message="Reach out for prayer requests, service times, or general questions. You can contact us by phone or email, or stop by the church."
+        />
         <div className="footer-follow">
           <span>Follow us</span>
           <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer">

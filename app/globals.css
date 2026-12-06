@@ -692,6 +692,7 @@ mark { background: rgba(113, 174, 211, 0.35); color: inherit; border-radius: 4px
 .admin-row-actions { display: flex; gap: 8px; }
 .admin-thumb { width: 100%; max-width: 360px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
 .admin-preview { max-width: 560px; }
+.admin-logo-preview { width: auto; max-width: 240px; max-height: 90px; object-fit: contain; padding: 10px; border-radius: 12px; background: rgba(255, 236, 210, 0.06); border: 1px solid var(--line); }
 .admin-login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
 .admin-login-card { width: min(420px, 100%); padding: 32px; display: grid; gap: 18px; }
 .admin-login-card h1 { font-size: 1.6rem; }
@@ -807,6 +808,11 @@ mark { background: rgba(113, 174, 211, 0.35); color: inherit; border-radius: 4px
   .staff-text { padding: 16px 12px 20px; }
   .staff-text h2 { font-size: 1.12rem; }
   .staff-text p { font-size: 0.8rem; letter-spacing: 0.08em; }
+}
+.staff-group + .staff-group { margin-top: clamp(36px, 6vw, 64px); }
+.staff-group-title {
+  max-width: var(--max); margin: 0 auto 18px;
+  font-size: clamp(1rem, 2vw, 1.3rem); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);
 }
 .staff-empty { margin: 0; padding: 40px 0; text-align: center; color: var(--muted); }
 

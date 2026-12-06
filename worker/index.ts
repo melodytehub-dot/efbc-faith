@@ -12,6 +12,7 @@ import { listMembership, submitMembership } from "./membership";
 import { handleQuizQuestionsAdmin, listPublicQuizQuestions, listQuizResults, submitQuizResult } from "./quiz";
 import { handlePrayerAdmin, listPublicPrayers, submitPrayerRequest } from "./prayer";
 import { getPublicPeople, handlePeopleAdmin } from "./people";
+import { BRAND_KEY_RE, getPublicSite, handleSiteAdmin } from "./site";
 import { handleStaff } from "./staff";
 import {
   COVER_KEY_RE,
@@ -167,6 +168,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   }
 
   if (method === "GET" && pathname === "/api/bulletins") return getPublicBulletins(env);
+  if (method === "GET" && pathname === "/api/site") return getPublicSite(env);
 
   if (method === "GET" && pathname.startsWith("/api/blog/")) {
     const found = await getPublicPost(db, decodeURIComponent(pathname.slice("/api/blog/".length)));
@@ -183,7 +185,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
 
   if (method === "GET" && pathname.startsWith("/api/media/")) {
     const key = decodeURIComponent(pathname.slice("/api/media/".length));
-    if (!MEDIA_KEY_RE.test(key) && !BULLETIN_KEY_RE.test(key)) return fail("Not found", 404);
+    if (!MEDIA_KEY_RE.test(key) && !BULLETIN_KEY_RE.test(key) && !BRAND_KEY_RE.test(key)) return fail("Not found", 404);
     const object = await env.MEDIA.get(key);
     if (!object) return fail("Not found", 404);
     const headers = new Headers();
@@ -238,6 +240,9 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
 
   const bulletinResponse = await handleBulletinAdmin(request, env, pathname, method);
   if (bulletinResponse) return bulletinResponse;
+
+  const siteResponse = await handleSiteAdmin(request, env, pathname, method);
+  if (siteResponse) return siteResponse;
 
   const prayerResponse = await handlePrayerAdmin(request, env, pathname, method);
   if (prayerResponse) return prayerResponse;

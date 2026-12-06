@@ -8,7 +8,7 @@ import { formatWhen } from "@/lib/format";
 import { AnnouncementPanel, EventsPanel, LivePanel, SermonPanel, type LiveState, type SermonState } from "./AdminPanels";
 import { DirectoryPanel, MinistriesPanel, PastorPanel } from "./PeoplePanels";
 import { BlogPanel, MembershipPanel } from "./BlogPanels";
-import { BulletinsPanel, GalleryPanel, MessagesPanel, PrayersPanel, QuizQuestionsPanel, QuizResultsPanel } from "./SitePanels";
+import { BrandingPanel, BulletinsPanel, GalleryPanel, MessagesPanel, PrayersPanel, QuizQuestionsPanel, QuizResultsPanel } from "./SitePanels";
 import { ChangePasswordForm, StaffPanel, type StaffUser } from "./StaffPanels";
 
 type Tab =
@@ -18,6 +18,7 @@ type Tab =
   | "sermon"
   | "announcement"
   | "bulletins"
+  | "branding"
   | "pastor"
   | "ministries"
   | "directory"
@@ -38,6 +39,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "sermon", label: "Featured sermon" },
   { id: "announcement", label: "Announcement" },
   { id: "bulletins", label: "Bulletins" },
+  { id: "branding", label: "Logo and text" },
   { id: "blog", label: "Blog" },
   { id: "gallery", label: "Gallery" },
   { id: "pastor", label: "Pastor" },
@@ -196,6 +198,7 @@ export function AdminApp() {
           {current === "sermon" && <SermonPanel onExpired={expire} />}
           {current === "announcement" && <AnnouncementPanel onExpired={expire} />}
           {current === "bulletins" && <BulletinsPanel onExpired={expire} />}
+          {current === "branding" && <BrandingPanel onExpired={expire} />}
           {current === "pastor" && <PastorPanel onExpired={expire} />}
           {current === "ministries" && <MinistriesPanel onExpired={expire} />}
           {current === "directory" && <DirectoryPanel onExpired={expire} />}

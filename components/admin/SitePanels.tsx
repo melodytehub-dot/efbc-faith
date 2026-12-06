@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { formatWhen } from "@/lib/format";
+import type { SiteSettings } from "@/lib/site";
 import { errorText, NoticeBox, type Notice, type PanelProps } from "./AdminPanels";
 
 // ---------- Contact messages ----------
@@ -307,6 +308,8 @@ export function GalleryPanel({ onExpired }: PanelProps) {
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState("");
 
   const load = useCallback(
     () =>
@@ -360,11 +363,40 @@ export function GalleryPanel({ onExpired }: PanelProps) {
     }
   }
 
+  async function renameAlbum(from: string, to: string) {
+    setBusy(true);
+    setNotice(null);
+    try {
+      await api("/api/admin/gallery/albums", { method: "PATCH", body: { from, to } });
+      setRenaming(null);
+      await load();
+    } catch (err) {
+      setNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeAlbum(name: string) {
+    if (!window.confirm(`Delete the album "${name}" and its photos? This cannot be undone.`)) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      await api(`/api/admin/gallery/albums?name=${encodeURIComponent(name)}`, { method: "DELETE" });
+      await load();
+    } catch (err) {
+      setNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const groups = new Map<string, GalleryItem[]>();
   for (const item of items ?? []) {
     const key = item.album ?? "";
     groups.set(key, [...(groups.get(key) ?? []), item]);
   }
+  const albumNames = [...groups.keys()].filter(Boolean).sort((a, b) => a.localeCompare(b));
 
   return (
     <div className="admin-stack">
@@ -379,8 +411,20 @@ export function GalleryPanel({ onExpired }: PanelProps) {
         <h3>Add photos</h3>
         <div className="admin-form-grid">
           <div className="field">
-            <label htmlFor="gallery-album">Album (optional)</label>
-            <input id="gallery-album" maxLength={80} value={album} onChange={(e) => setAlbum(e.target.value)} />
+            <label htmlFor="gallery-album">Album name (optional)</label>
+            <input
+              id="gallery-album"
+              list="gallery-album-names"
+              maxLength={80}
+              value={album}
+              onChange={(e) => setAlbum(e.target.value)}
+              placeholder="Type a new name or pick an album"
+            />
+            <datalist id="gallery-album-names">
+              {albumNames.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
           </div>
           <div className="field">
             <label htmlFor="gallery-files">Photos (JPG, PNG, or WebP, up to 8 MB each)</label>
@@ -411,9 +455,52 @@ export function GalleryPanel({ onExpired }: PanelProps) {
 
       {[...groups.entries()].map(([name, group]) => (
         <section key={name || "no-album"} className="admin-stack">
-          <h2 className="admin-title" style={{ fontSize: 20 }}>
-            {name || "No album"}
-          </h2>
+          <div className="admin-head">
+            <h2 className="admin-title" style={{ fontSize: 20 }}>
+              {name || "No album"}
+            </h2>
+            {renaming === name ? (
+              <div className="btn-row">
+                <input
+                  aria-label={`New name for ${name || "these photos"}`}
+                  maxLength={80}
+                  value={renameValue}
+                  onChange={(e) => setRenameValue(e.target.value)}
+                  style={{ maxWidth: 240 }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  disabled={busy || !renameValue.trim() || renameValue.trim() === name}
+                  onClick={() => renameAlbum(name, renameValue.trim())}
+                >
+                  Save name
+                </button>
+                <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setRenaming(null)}>
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <div className="btn-row">
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  disabled={busy}
+                  onClick={() => {
+                    setRenaming(name);
+                    setRenameValue(name);
+                  }}
+                >
+                  {name ? "Rename album" : "Name these photos"}
+                </button>
+                {name && (
+                  <button type="button" className="btn btn-ghost btn-sm btn-danger" disabled={busy} onClick={() => removeAlbum(name)}>
+                    Delete album
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
           <ul className="admin-gallery-grid">
             {group.map((item) => (
               <li key={item.id} className="card admin-gallery-item">
@@ -565,6 +652,157 @@ function BulletinSlotForm({
         </div>
       </div>
     </form>
+  );
+}
+
+// ---------- Logo and home page text ----------
+
+export function BrandingPanel({ onExpired }: PanelProps) {
+  const [data, setData] = useState<SiteSettings | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [fileKey, setFileKey] = useState(0);
+  const [form, setForm] = useState({ headline: "", subline: "", footerTitle: "", footerMessage: "" });
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  const load = useCallback(
+    () =>
+      api<SiteSettings>("/api/admin/site")
+        .then((next) => {
+          setData(next);
+          setForm({
+            headline: next.copy.headline ?? "",
+            subline: next.copy.subline ?? "",
+            footerTitle: next.copy.footerTitle ?? "",
+            footerMessage: next.copy.footerMessage ?? "",
+          });
+        })
+        .catch((err) => setNotice({ type: "error", text: errorText(err, onExpired) })),
+    [onExpired],
+  );
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function uploadLogo(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!file) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      await api("/api/admin/site/logo", { form: body });
+      setFile(null);
+      setFileKey((k) => k + 1);
+      setNotice({ type: "ok", text: "Logo updated." });
+      await load();
+    } catch (err) {
+      setNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeLogo() {
+    if (!window.confirm("Go back to the logo that came with the site?")) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      await api("/api/admin/site/logo", { method: "DELETE" });
+      setNotice({ type: "ok", text: "Logo removed." });
+      await load();
+    } catch (err) {
+      setNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveCopy(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setNotice(null);
+    try {
+      await api("/api/admin/site/copy", { method: "PUT", body: form });
+      setNotice({ type: "ok", text: "Wording saved." });
+      await load();
+    } catch (err) {
+      setNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="admin-stack">
+      <div className="admin-head">
+        <h1 className="admin-title">Logo and text</h1>
+        <p className="fine">The logo appears in the header and footer. Leave a text box empty to keep the wording built into the site.</p>
+      </div>
+
+      <NoticeBox notice={notice} />
+
+      <form className="card admin-card-body admin-form" onSubmit={uploadLogo}>
+        <h3>Church logo</h3>
+        {data?.logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="admin-logo-preview" src={data.logoUrl} alt="Current logo" />
+        ) : (
+          <p className="fine">Using the logo that came with the site.</p>
+        )}
+        <div className="admin-form-grid">
+          <div className="field">
+            <label htmlFor="brand-logo">Image (JPG, PNG, or WebP, up to 8 MB)</label>
+            <input
+              key={fileKey}
+              id="brand-logo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
+          </div>
+          <div className="btn-row">
+            <button type="submit" className="btn btn-primary" disabled={busy || !file}>
+              {busy ? "Uploading…" : "Upload logo"}
+            </button>
+            {data?.logoUrl && (
+              <button type="button" className="btn btn-ghost btn-danger" disabled={busy} onClick={removeLogo}>
+                Remove logo
+              </button>
+            )}
+          </div>
+        </div>
+      </form>
+
+      <form className="card admin-card-body admin-form" onSubmit={saveCopy}>
+        <h3>Home page and footer text</h3>
+        <div className="admin-form-grid">
+          <div className="field">
+            <label htmlFor="copy-headline">Headline on the home page</label>
+            <input id="copy-headline" maxLength={120} placeholder="Emmanuel Farm Baptist Church" value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} />
+          </div>
+          <div className="field">
+            <label htmlFor="copy-subline">Line under the headline</label>
+            <input id="copy-subline" maxLength={200} placeholder="Hope in Jesus Christ. Worship with us in Star City, Arkansas." value={form.subline} onChange={(e) => setForm({ ...form, subline: e.target.value })} />
+          </div>
+          <div className="field">
+            <label htmlFor="copy-footer-title">Footer title</label>
+            <input id="copy-footer-title" maxLength={160} placeholder="A Sacred Place of Worship, Faith, Deep Connection." value={form.footerTitle} onChange={(e) => setForm({ ...form, footerTitle: e.target.value })} />
+          </div>
+          <div className="field">
+            <label htmlFor="copy-footer-message">Footer message</label>
+            <textarea id="copy-footer-message" rows={3} maxLength={240} value={form.footerMessage} onChange={(e) => setForm({ ...form, footerMessage: e.target.value })} />
+          </div>
+        </div>
+        <div className="btn-row">
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {busy ? "Saving…" : "Save text"}
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }
 

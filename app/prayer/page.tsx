@@ -13,7 +13,7 @@ export default function PrayerPage() {
       </header>
 
       <div className="photo" style={{ aspectRatio: "16 / 6", marginBottom: 28 }}>
-        <img src="/images/prayer-banner.png" alt="By His wounds we are healed" style={{ objectFit: "cover" }} />
+        <img src="/images/prayer-gathering.jpg" alt="Jesus praying with a group of people on a hillside at sunset" style={{ objectFit: "cover" }} />
       </div>
 
       <PrayerRequests />

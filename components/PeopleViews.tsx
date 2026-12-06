@@ -47,20 +47,35 @@ const STAFF_POSITION = "Staff";
 type StaffPerson = { id: string; name: string; role: string; position: string; photoUrl: string | null };
 type FilterOption = { value: string; label: string };
 
-function staffFrom(data: PeopleData): StaffPerson[] {
-  const people: StaffPerson[] = [];
+type StaffGroup = { id: string; name: string; people: StaffPerson[] };
+
+function staffGroups(data: PeopleData): StaffGroup[] {
+  const groups: StaffGroup[] = data.ministries.map((ministry) => {
+    const isStaff = ministry.name === "Church Staff";
+    return {
+      id: ministry.id,
+      name: ministry.name,
+      people: ministry.leaders.map((leader) => {
+        const role = leader.role ?? ministry.name;
+        return { id: leader.id, name: leader.name, role, position: isStaff ? STAFF_POSITION : role, photoUrl: leader.photoUrl };
+      }),
+    };
+  });
+
   if (data.pastor) {
     const role = data.pastor.title ?? "Pastor";
-    people.push({ id: "pastor", name: data.pastor.name, role, position: role, photoUrl: data.pastor.photoUrl });
-  }
-  for (const ministry of data.ministries) {
-    const isStaff = ministry.name === "Church Staff";
-    for (const leader of ministry.leaders) {
-      const role = leader.role ?? ministry.name;
-      people.push({ id: leader.id, name: leader.name, role, position: isStaff ? STAFF_POSITION : role, photoUrl: leader.photoUrl });
+    const name = data.pastor.name.trim().toLowerCase();
+    const listed = groups.some((group) => group.people.some((person) => person.name.trim().toLowerCase() === name));
+    if (!listed) {
+      groups.unshift({
+        id: "pastor",
+        name: "Pastor",
+        people: [{ id: "pastor", name: data.pastor.name, role, position: role, photoUrl: data.pastor.photoUrl }],
+      });
     }
   }
-  return people;
+
+  return groups.filter((group) => group.people.length > 0);
 }
 
 function positionOptions(staff: StaffPerson[]): FilterOption[] {
@@ -143,8 +158,11 @@ export function LeadershipView() {
   }
   if (!data) return <div className="wrap"><p className="fine">Loading…</p></div>;
 
-  const termStaff = term === CURRENT_TERM ? staffFrom(data) : [];
-  const staff = position === ALL_POSITIONS ? termStaff : termStaff.filter((person) => person.position === position);
+  const termStaff = term === CURRENT_TERM ? staffGroups(data) : [];
+  const everyone = termStaff.flatMap((group) => group.people);
+  const groups = (position === ALL_POSITIONS ? termStaff : termStaff.map((group) => ({ ...group, people: group.people.filter((person) => person.position === position) }))).filter(
+    (group) => group.people.length > 0,
+  );
 
   return (
     <div className="staff-page">
@@ -152,24 +170,31 @@ export function LeadershipView() {
         <h1 className="staff-eyebrow">Leadership</h1>
         <div className="filter-row">
           <FilterPicker label="Term" value={term} options={TERMS.map((t) => ({ value: t, label: t }))} onChange={setTerm} />
-          <FilterPicker label="Position" value={position} options={positionOptions(termStaff)} onChange={setPosition} />
+          <FilterPicker label="Position" value={position} options={positionOptions(everyone)} onChange={setPosition} />
         </div>
       </header>
       <div className="staff-body">
-        {staff.length > 0 ? (
-          <ul className="staff-grid">
-            {staff.map((person) => (
-              <li key={person.id} className="staff-card">
-                <div className="staff-photo">
-                  {person.photoUrl ? <Photo url={person.photoUrl} alt={person.name} /> : <span className="avatar" aria-hidden="true">{initials(person.name)}</span>}
-                </div>
-                <div className="staff-text">
-                  <h2>{person.name}</h2>
-                  <p>{person.role}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+        {groups.length > 0 ? (
+          groups.map((group) => (
+            <section key={group.id} className="staff-group" aria-labelledby={`staff-group-${group.id}`}>
+              <h2 id={`staff-group-${group.id}`} className="staff-group-title">
+                {group.name}
+              </h2>
+              <ul className="staff-grid">
+                {group.people.map((person) => (
+                  <li key={person.id} className="staff-card">
+                    <div className="staff-photo">
+                      {person.photoUrl ? <Photo url={person.photoUrl} alt={person.name} /> : <span className="avatar" aria-hidden="true">{initials(person.name)}</span>}
+                    </div>
+                    <div className="staff-text">
+                      <h3>{person.name}</h3>
+                      <p>{person.role}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
         ) : (
           <p className="staff-empty">{termStaff.length === 0 ? "Staff for this term will appear here." : "No one is listed for this position."}</p>
         )}

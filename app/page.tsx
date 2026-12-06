@@ -4,6 +4,7 @@ import { Bulletins } from "@/components/Bulletins";
 import { EventsList } from "@/components/EventsList";
 import { Greeting } from "@/components/Greeting";
 import { Icon, type IconName } from "@/components/Icon";
+import { HomeHeadline } from "@/components/SiteText";
 import { church, verseOfTheDay } from "@/lib/church";
 
 // Cross-fades every 7 seconds in the hero (see .hero-slides in globals.css).
@@ -41,8 +42,7 @@ export default function Home() {
             ))}
           </div>
           <Greeting />
-          <h1>{church.name}</h1>
-          <p>Hope in Jesus Christ. Worship with us in {church.city}.</p>
+          <HomeHeadline headline={church.name} subline={`Hope in Jesus Christ. Worship with us in ${church.city}.`} />
           <div className="btn-row btn-pair">
             <a href="#weekly-services" className="btn btn-primary">
               <Icon name="calendar" /> See service times
