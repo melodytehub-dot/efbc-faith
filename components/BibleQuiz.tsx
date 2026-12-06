@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import { displayText } from "@/lib/display-text";
 
 type BankQuestion = { q: string; a: string; o: string[] };
 
@@ -11,6 +12,14 @@ type RoundItem = { question: BankQuestion; choices: string[] };
 type Stage = "intro" | "playing" | "finished";
 
 type SaveState = "saving" | "saved" | "failed";
+type QuizResult = {
+  roundId: string;
+  fullName: string;
+  score: number;
+  total: number;
+  secondsUsed: number;
+  timedOut: boolean;
+};
 
 const ROUND_SIZE = 50;
 const ROUND_SECONDS = 30 * 60;
@@ -61,7 +70,6 @@ export function BibleQuiz() {
   const [failed, setFailed] = useState(false);
 
   const [name, setName] = useState("");
-  const [consent, setConsent] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
 
   const [stage, setStage] = useState<Stage>("intro");
@@ -71,8 +79,10 @@ export function BibleQuiz() {
   const [score, setScore] = useState(0);
   const [startedAt, setStartedAt] = useState(0);
   const [now, setNow] = useState(0);
-  const [summary, setSummary] = useState({ answered: 0, seconds: 0, timedOut: false });
+  const [summary, setSummary] = useState<{ answered: number; result: QuizResult } | null>(null);
   const [save, setSave] = useState<SaveState>("saving");
+  const finished = useRef(false);
+  const sending = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -103,17 +113,36 @@ export function BibleQuiz() {
     return () => window.clearInterval(id);
   }, [stage]);
 
-  function finish(timedOut: boolean) {
-    const answered = index + (picked !== null ? 1 : 0);
-    const seconds = Math.min(ROUND_SECONDS, Math.max(0, Math.round((Date.now() - startedAt) / 1000)));
-    setSummary({ answered, seconds, timedOut });
-    setStage("finished");
+  async function sendResult(result: QuizResult) {
+    if (sending.current) return;
+    sending.current = true;
     setSave("saving");
-    api("/api/quiz/results", {
-      body: { fullName: name.trim(), score, total: round.length, secondsUsed: seconds, timedOut },
-    })
-      .then(() => setSave("saved"))
-      .catch(() => setSave("failed"));
+
+    try {
+      await api("/api/quiz/results", { body: result });
+      setSave("saved");
+    } catch {
+      setSave("failed");
+    } finally {
+      sending.current = false;
+    }
+  }
+
+  function finish(timedOut: boolean) {
+    if (finished.current) return;
+    finished.current = true;
+
+    const result: QuizResult = {
+      roundId: crypto.randomUUID(),
+      fullName: name,
+      score,
+      total: round.length,
+      secondsUsed: Math.min(ROUND_SECONDS, Math.max(0, Math.round((Date.now() - startedAt) / 1000))),
+      timedOut,
+    };
+    setSummary({ answered: index + (picked !== null ? 1 : 0), result });
+    setStage("finished");
+    void sendResult(result);
   }
 
   // The round ends when the 30 minutes are up.
@@ -125,24 +154,24 @@ export function BibleQuiz() {
 
   const startRound = () => {
     if (!bank) return;
+    const fullName = name.trim();
+    if (fullName.length < 2) {
+      setNameError("Please enter your full name.");
+      return;
+    }
+
     const start = Date.now();
+    finished.current = false;
+    setName(fullName);
+    setSummary(null);
     setRound(buildRound(bank));
     setIndex(0);
     setPicked(null);
     setScore(0);
     setStartedAt(start);
     setNow(start);
-    setStage("playing");
-  };
-
-  const begin = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (name.trim().length < 2) {
-      setNameError("Please enter your full name.");
-      return;
-    }
     setNameError(null);
-    startRound();
+    setStage("playing");
   };
 
   if (failed) {
@@ -160,64 +189,64 @@ export function BibleQuiz() {
 
   if (stage === "intro") {
     return (
-      <form className="quiz-card quiz-intro" onSubmit={begin} noValidate>
+      <form
+        className="quiz-card quiz-intro"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          startRound();
+        }}
+      >
         <p>
           Answer {ROUND_SIZE} questions in 30 minutes. Each round uses different questions, and the answers are shuffled.
         </p>
-        <div className="quiz-form">
-          <div className="field">
-            <label htmlFor="quiz-name">Full name</label>
-            <input
-              id="quiz-name"
-              name="name"
-              autoComplete="name"
-              maxLength={60}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              aria-invalid={nameError ? true : undefined}
-              aria-describedby={nameError ? "quiz-name-error" : undefined}
-            />
-            {nameError && (
-              <span id="quiz-name-error" className="quiz-error" role="alert">
-                {nameError}
-              </span>
-            )}
-          </div>
-          <label className="quiz-consent">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-            <span>
-              I am an adult, or a parent or guardian has given permission for me to take this quiz. I agree that my name
-              and scores can be saved for my church&rsquo;s teachers.
-            </span>
-          </label>
-          {!consent && nameError === null && (
-            <span className="fine">Please tick the box above to start.</span>
-          )}
+        <div className="field">
+          <label htmlFor="quiz-name">Full name</label>
+          <input
+            id="quiz-name"
+            name="name"
+            autoComplete="name"
+            maxLength={60}
+            required
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            aria-invalid={nameError ? true : undefined}
+            aria-describedby={nameError ? "quiz-sharing-note quiz-name-error" : "quiz-sharing-note"}
+          />
+          {nameError && <span id="quiz-name-error" className="quiz-error" role="alert">{nameError}</span>}
+          <p className="fine" id="quiz-sharing-note">
+            Your name and score are shared with church teachers when the round ends.
+          </p>
         </div>
-        <button type="submit" className="btn btn-primary" disabled={!consent}>
+        <button type="submit" className="btn btn-primary">
           Start round
         </button>
       </form>
     );
   }
 
-  if (stage === "finished") {
-    const total = round.length;
+  if (stage === "finished" && summary) {
+    const { result, answered } = summary;
     return (
       <div className="quiz-card quiz-intro">
         <p className="quiz-score" aria-live="polite">
-          You got {score} of {total}.
+          You got {result.score} of {result.total}.
         </p>
-        {summary.timedOut && (
-          <p>Time is up. You answered {summary.answered} of {total} questions.</p>
+        {result.timedOut && (
+          <p>Time is up. You answered {answered} of {result.total} questions.</p>
         )}
-        <p className="fine">
-          {save === "saving" && "Saving your score…"}
-          {save === "saved" && `Your score has been saved for ${name.trim()}.`}
-          {save === "failed" && "Your score could not be saved. Please let your teacher know your score."}
+        <p className="fine" role="status">
+          {save === "saving" && "Sending your score…"}
+          {save === "saved" && "Your score was shared with your church’s teachers."}
+          {save === "failed" && "Your score could not be shared. Try sending it again."}
         </p>
         <div className="btn-row">
-          <button type="button" className="btn btn-primary" onClick={startRound}>
+          {save === "failed" && (
+            <button type="button" className="btn btn-ghost" onClick={() => void sendResult(result)}>
+              Retry sending score
+            </button>
+          )}
+          <button type="button" className="btn btn-primary" onClick={() => setStage("intro")} disabled={save === "saving"}>
             Play another round
           </button>
           <Link href="/bible/" className="btn btn-ghost">
@@ -265,7 +294,7 @@ export function BibleQuiz() {
         </div>
       </div>
 
-      <h2 className="quiz-question">{question.q}</h2>
+      <h2 className="quiz-question">{displayText(question.q)}</h2>
 
       <div className="quiz-options">
         {choices.map((choice) => {
@@ -276,7 +305,7 @@ export function BibleQuiz() {
             .join(" ");
           return (
             <button key={choice} type="button" className={className} onClick={() => choose(choice)} disabled={answered}>
-              {choice}
+              {displayText(choice)}
             </button>
           );
         })}
@@ -284,7 +313,7 @@ export function BibleQuiz() {
 
       <div className="quiz-footer">
         <p className="quiz-feedback" role="status">
-          {answered && (picked === question.a ? "Correct." : `Not quite. The answer is ${question.a}.`)}
+          {answered && (picked === question.a ? "Correct." : `Not quite. The answer is ${displayText(question.a)}.`)}
         </p>
         {answered && (
           <button type="button" className="btn btn-primary" onClick={advance}>

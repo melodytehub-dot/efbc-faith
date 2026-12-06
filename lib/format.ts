@@ -24,6 +24,11 @@ export function formatDay(value: string) {
   return `${weekday}, ${MONTHS[m - 1]} ${d}, ${y}`;
 }
 
+export function formatCompactDate(value: string) {
+  const { y, m, d } = parts(value);
+  return `${MONTHS[m - 1].slice(0, 3)} ${d}, ${y}`;
+}
+
 export function formatShortDate(value: string) {
   const { m, d } = parts(value);
   return { month: MONTHS[m - 1].slice(0, 3).toUpperCase(), day: String(d) };

@@ -99,7 +99,6 @@ export default function Home() {
               </div>
             ))}
           </dl>
-          <p className="muted"><Link href="/contact/">Contact the church</Link> for Bible Study and Worship Practice times.</p>
         </div>
       </section>
 

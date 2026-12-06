@@ -2,18 +2,21 @@
 
 import { fail, json, readJson, str, type Env } from "./shared";
 
-// Bible quiz rounds. Each finished round is saved with the name the player typed.
+// Finished quiz rounds are saved with the player's name for church teachers.
 
 export const ROUND_QUESTIONS = 50;
 export const ROUND_SECONDS = 30 * 60;
+const ROUND_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export async function submitQuizResult(request: Request, env: Env): Promise<Response> {
   const body = await readJson(request);
+  const id = body?.roundId ?? crypto.randomUUID();
   const name = str(body?.fullName, 60);
   const score = Number(body?.score);
   const total = Number(body?.total);
   const secondsUsed = Number(body?.secondsUsed);
   const timedOut = body?.timedOut === true;
+  if (typeof id !== "string" || !ROUND_ID.test(id)) return fail("That quiz round is not valid.");
   if (!name || name.length < 2) return fail("Please enter your full name.");
   if (!Number.isInteger(total) || total < 1 || total > ROUND_QUESTIONS) return fail("That quiz round is not valid.");
   if (!Number.isInteger(score) || score < 0 || score > total) return fail("That quiz score is not valid.");
@@ -21,9 +24,9 @@ export async function submitQuizResult(request: Request, env: Env): Promise<Resp
     return fail("That quiz time is not valid.");
   }
   await env.DB.prepare(
-    "INSERT INTO quiz_results (id, full_name, score, total, seconds_used, timed_out, submitted_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    "INSERT INTO quiz_results (id, full_name, score, total, seconds_used, timed_out, submitted_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING",
   )
-    .bind(crypto.randomUUID(), name, score, total, secondsUsed, timedOut ? 1 : 0, new Date().toISOString())
+    .bind(id, name, score, total, secondsUsed, timedOut ? 1 : 0, new Date().toISOString())
     .run();
   return json({ ok: true }, 201);
 }

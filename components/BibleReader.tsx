@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icon";
+import { displayText } from "@/lib/display-text";
 
 type Book = { id: number; name: string; short: string; chapters: string[][] };
 type BibleData = { translation: string; books: Book[] };
@@ -45,7 +46,17 @@ export function BibleReader() {
         if (!r.ok) throw new Error(String(r.status));
         return r.json() as Promise<BibleData>;
       })
-      .then((d) => !cancelled && setData(d))
+      .then((data) => {
+        if (cancelled) return;
+        setData({
+          translation: displayText(data.translation),
+          books: data.books.map((book) => ({
+            ...book,
+            name: displayText(book.name),
+            chapters: book.chapters.map((chapter) => chapter.map(displayText)),
+          })),
+        });
+      })
       .catch(() => !cancelled && setError(true));
     return () => {
       cancelled = true;
@@ -57,7 +68,7 @@ export function BibleReader() {
   const chapterCount = book?.chapters.length ?? 0;
   const verses = book?.chapters[chapter - 1] ?? [];
 
-  const q = query.trim();
+  const q = displayText(query).trim();
   const results = useMemo(() => {
     if (!data || q.length < 2) return null;
     const needle = q.toLowerCase();

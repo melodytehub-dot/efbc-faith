@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { formatDay } from "@/lib/format";
+import { formatCompactDate, formatDay } from "@/lib/format";
 
 export type PublicPost = {
   slug: string;
@@ -61,7 +61,11 @@ export function BlogList({ preview = false }: { preview?: boolean }) {
               </div>
             )}
             <div className="event-body">
-              {post.publishedAt && <p className="event-when">{formatDay(post.publishedAt)}</p>}
+              {post.publishedAt && (
+                <time className="event-when" dateTime={post.publishedAt}>
+                  {preview ? formatCompactDate(post.publishedAt) : formatDay(post.publishedAt)}
+                </time>
+              )}
               <h3>{post.title}</h3>
               {post.excerpt && <p className="event-desc">{post.excerpt}</p>}
             </div>
