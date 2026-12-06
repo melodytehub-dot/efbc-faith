@@ -9,7 +9,9 @@ import {
   Church,
   Clock,
   ExternalLink,
+  Facebook,
   Heart,
+  Instagram,
   Home,
   LayoutGrid,
   Mail,
@@ -73,6 +75,8 @@ const icons = {
   "arrow-right": ArrowRight,
   download: Download,
   external: ExternalLink,
+  facebook: Facebook,
+  instagram: Instagram,
   menu: Menu,
   close: X,
 } satisfies Record<string, ComponentType<LucideProps>>;

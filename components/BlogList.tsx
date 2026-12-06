@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Icon } from "./Icon";
 import { api } from "@/lib/api";
 import { formatCompactDate, formatDay } from "@/lib/format";
 
@@ -12,6 +13,11 @@ export type PublicPost = {
   coverUrl: string | null;
   publishedAt: string | null;
 };
+
+function readingMinutes(body: string) {
+  const words = body.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
 
 export function BlogList({ preview = false }: { preview?: boolean }) {
   const [posts, setPosts] = useState<PublicPost[] | null>(null);
@@ -48,26 +54,32 @@ export function BlogList({ preview = false }: { preview?: boolean }) {
   }
 
   return (
-    <ul className={preview ? "event-grid blog-grid home-blog-list" : "event-grid blog-grid"}>
-      {posts.map((post) => (
-        <li key={post.slug} className="event-card blog-card">
+    <ul className={preview ? "blog-grid home-blog-list" : "blog-grid is-index"}>
+      {posts.map((post, index) => (
+        <li key={post.slug} className={`blog-card${!preview && index === 0 ? " is-featured" : ""}`}>
           {/* A plain link loads each article as a full page; runtime article pages cannot load through the client router. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href={`/blog/${post.slug}/`} className="blog-link">
-            {(!preview || post.coverUrl) && (
-              <div className="event-cover">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={post.coverUrl ?? "/images/hero-sunrise.jpg"} alt="" loading="lazy" />
-              </div>
-            )}
-            <div className="event-body">
-              {post.publishedAt && (
-                <time className="event-when" dateTime={post.publishedAt}>
-                  {preview ? formatCompactDate(post.publishedAt) : formatDay(post.publishedAt)}
+            <div className="blog-thumb">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={post.coverUrl ?? "/images/hero-sunrise.jpg"} alt="" loading="lazy" />
+              {post.publishedAt && !preview && (
+                <time className="blog-date" dateTime={post.publishedAt}>
+                  {formatDay(post.publishedAt)}
                 </time>
               )}
+            </div>
+            <div className="blog-body-text">
+              <p className="blog-meta">
+                {post.publishedAt && <span>{preview ? formatCompactDate(post.publishedAt) : formatDay(post.publishedAt)}</span>}
+                {post.publishedAt && <span aria-hidden="true">·</span>}
+                <span>{readingMinutes(post.body)} min read</span>
+              </p>
               <h3>{post.title}</h3>
-              {post.excerpt && <p className="event-desc">{post.excerpt}</p>}
+              {post.excerpt && <p className="blog-excerpt">{post.excerpt}</p>}
+              <span className="blog-more">
+                Read article <Icon name="arrow-right" />
+              </span>
             </div>
           </a>
         </li>

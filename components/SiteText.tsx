@@ -21,8 +21,8 @@ export function HomeHeadline({ headline, subline }: { headline: string; subline:
   const settings = useSiteSettings();
   return (
     <>
-      <h1>{settings?.copy.headline || headline}</h1>
-      <p>{settings?.copy.subline || subline}</p>
+      <h1>{settings?.copy?.headline || headline}</h1>
+      <p>{settings?.copy?.subline || subline}</p>
     </>
   );
 }
@@ -31,8 +31,8 @@ export function FooterCopy({ title, message }: { title: string; message: string 
   const settings = useSiteSettings();
   return (
     <>
-      <h2 className="footer-title">{settings?.copy.footerTitle || title}</h2>
-      <p className="footer-lede">{settings?.copy.footerMessage || message}</p>
+      <h2 className="footer-title">{settings?.copy?.footerTitle || title}</h2>
+      <p className="footer-lede">{settings?.copy?.footerMessage || message}</p>
     </>
   );
 }

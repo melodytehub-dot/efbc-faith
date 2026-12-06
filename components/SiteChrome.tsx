@@ -344,11 +344,11 @@ export function SiteFooter() {
         />
         <div className="footer-follow">
           <span>Follow us</span>
-          <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer">
-            Facebook
+          <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+            <Icon name="facebook" />
           </a>
-          <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer">
-            Instagram
+          <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+            <Icon name="instagram" />
           </a>
         </div>
 
