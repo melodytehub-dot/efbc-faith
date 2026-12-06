@@ -881,3 +881,10 @@ mark { background: rgba(113, 174, 211, 0.35); color: inherit; border-radius: 4px
 .prayer-card { display: grid; gap: 10px; }
 .prayer-card p { white-space: pre-wrap; }
 @media (min-width: 720px) { .prayer-list { grid-template-columns: 1fr 1fr; } }
+
+.give-grid { display: grid; gap: 16px; grid-template-columns: 1fr; margin-bottom: 40px; }
+.give-card { display: grid; gap: 10px; align-content: start; }
+.give-card h2 { font-size: 1.25rem; }
+.give-card p { color: var(--muted); }
+.give-num { color: var(--accent); font-size: 0.8rem; letter-spacing: 0.12em; font-weight: 700; }
+@media (min-width: 760px) { .give-grid { grid-template-columns: repeat(2, 1fr); } }
