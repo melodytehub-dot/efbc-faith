@@ -72,7 +72,8 @@ export async function handleGalleryAdmin(request: Request, env: Env, pathname: s
     return json({ ok: true }, 201);
   }
 
-  // Rename an album, or move its photos into an existing one. An empty name is the ungrouped photos.
+  // Rename an album, move its photos into an existing one, or set the year for every photo in it.
+  // An empty name is the ungrouped photos.
   if (pathname === "/api/admin/gallery/albums" && method === "PATCH") {
     const body = await readJson(request);
     const from = str(body?.from ?? "", 80);
@@ -80,6 +81,11 @@ export async function handleGalleryAdmin(request: Request, env: Env, pathname: s
     if (from === null || to === null) return fail("Album names can be up to 80 characters.");
     const fromValue = from || null;
     const toValue = to || null;
+    const year = body?.year === undefined ? null : yearValue(body.year, new Date().getFullYear());
+    if (body?.year !== undefined && year === null) return fail("Choose a year between 1900 and 2100.");
+    if (year !== null) {
+      await env.DB.prepare("UPDATE gallery_items SET year = ? WHERE album IS ?").bind(year, fromValue).run();
+    }
     if (fromValue === toValue) return json({ ok: true });
     if (toValue) {
       const clash = await env.DB.prepare("SELECT 1 FROM gallery_items WHERE album = ? LIMIT 1").bind(toValue).first();

@@ -311,6 +311,7 @@ export function GalleryPanel({ onExpired }: PanelProps) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
+  const [albumYears, setAlbumYears] = useState<Record<string, string>>({});
 
   const load = useCallback(
     () =>
@@ -356,6 +357,21 @@ export function GalleryPanel({ onExpired }: PanelProps) {
     try {
       await api("/api/admin/gallery/albums", { method: "PATCH", body: { from, to } });
       setRenaming(null);
+      await load();
+    } catch (err) {
+      setNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function setAlbumYear(name: string) {
+    const year = Number(albumYears[name]);
+    setBusy(true);
+    setNotice(null);
+    try {
+      await api("/api/admin/gallery/albums", { method: "PATCH", body: { from: name, to: name, year } });
+      setNotice({ type: "ok", text: `Year set to ${year} for ${name}.` });
       await load();
     } catch (err) {
       setNotice({ type: "error", text: errorText(err, onExpired) });
@@ -496,6 +512,28 @@ export function GalleryPanel({ onExpired }: PanelProps) {
                   <button type="button" className="btn btn-ghost btn-sm btn-danger" disabled={busy} onClick={() => removeAlbum(name)}>
                     Delete album
                   </button>
+                )}
+                {name && (
+                  <>
+                    <input
+                      aria-label={`Year for ${name}`}
+                      type="number"
+                      min={1900}
+                      max={2100}
+                      placeholder="Year"
+                      value={albumYears[name] ?? ""}
+                      onChange={(e) => setAlbumYears({ ...albumYears, [name]: e.target.value })}
+                      style={{ width: 96 }}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      disabled={busy || !albumYears[name]}
+                      onClick={() => setAlbumYear(name)}
+                    >
+                      Set year
+                    </button>
+                  </>
                 )}
               </div>
             )}
