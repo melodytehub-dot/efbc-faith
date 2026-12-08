@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 
 type Photo = { id: string; url: string; description: string | null; year: number | null };
@@ -11,7 +11,7 @@ const ALL = "all";
 export function GalleryGrid() {
   const [albums, setAlbums] = useState<Album[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [open, setOpen] = useState<Photo | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [year, setYear] = useState(ALL);
   const [albumName, setAlbumName] = useState(ALL);
 
@@ -20,13 +20,6 @@ export function GalleryGrid() {
       .then((data) => setAlbums(data.albums))
       .catch(() => setFailed(true));
   }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
 
   const years = useMemo(() => {
     const found = new Set<number>();
@@ -38,6 +31,55 @@ export function GalleryGrid() {
     () => (albums ?? []).map((album) => album.name ?? "").filter(Boolean).sort((a, b) => a.localeCompare(b)),
     [albums],
   );
+
+  const shown = useMemo(
+    () =>
+      (albums ?? [])
+        .filter((album) => albumName === ALL || (album.name ?? "") === albumName)
+        .map((album) => ({ ...album, photos: album.photos.filter((photo) => year === ALL || String(photo.year) === year) }))
+        .filter((album) => album.photos.length > 0),
+    [albums, albumName, year],
+  );
+
+  const photos = useMemo(() => shown.flatMap((album) => album.photos), [shown]);
+
+  const positions = useMemo(() => {
+    const map = new Map<string, number>();
+    photos.forEach((photo, index) => map.set(photo.id, index));
+    return map;
+  }, [photos]);
+
+  const close = useCallback(() => setOpenIndex(null), []);
+
+  const step = useCallback(
+    (delta: number) => {
+      setOpenIndex((current) => {
+        if (current === null || photos.length === 0) return current;
+        return (current + delta + photos.length) % photos.length;
+      });
+    },
+    [photos.length],
+  );
+
+  useEffect(() => {
+    if (openIndex === null) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+      else if (event.key === "ArrowRight") step(1);
+      else if (event.key === "ArrowLeft") step(-1);
+    };
+    document.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [openIndex, close, step]);
+
+  useEffect(() => {
+    if (openIndex !== null && openIndex >= photos.length) setOpenIndex(null);
+  }, [openIndex, photos.length]);
 
   if (failed) {
     return (
@@ -59,13 +101,10 @@ export function GalleryGrid() {
     );
   }
 
-  const shown = albums
-    .filter((album) => albumName === ALL || (album.name ?? "") === albumName)
-    .map((album) => ({ ...album, photos: album.photos.filter((photo) => year === ALL || String(photo.year) === year) }))
-    .filter((album) => album.photos.length > 0);
+  const openPhoto = openIndex === null ? null : photos[openIndex];
 
   return (
-    <div className="stack gallery">
+    <div className="gallery">
       {(years.length > 0 || albumNames.length > 1) && (
         <div className="gallery-filters">
           {years.length > 0 && (
@@ -113,7 +152,7 @@ export function GalleryGrid() {
                 <button
                   type="button"
                   className="gallery-tile"
-                  onClick={() => setOpen(photo)}
+                  onClick={() => setOpenIndex(positions.get(photo.id) ?? null)}
                   aria-label={photo.description ? `View photo: ${photo.description}` : "View photo"}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -126,16 +165,47 @@ export function GalleryGrid() {
         </section>
       ))}
 
-      {open && (
-        <div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Photo" onClick={() => setOpen(null)}>
-          <figure className="gallery-figure">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={open.url} alt={open.description ?? ""} />
-            {open.description && <figcaption>{open.description}</figcaption>}
-          </figure>
-          <button type="button" className="gallery-close" onClick={() => setOpen(null)} aria-label="Close photo">
+      {openPhoto && openIndex !== null && (
+        <div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" onClick={close}>
+          <button type="button" className="gallery-close" onClick={close} aria-label="Close photo">
             Close
           </button>
+          {photos.length > 1 && (
+            <button
+              type="button"
+              className="gallery-nav gallery-prev"
+              aria-label="Previous photo"
+              onClick={(event) => {
+                event.stopPropagation();
+                step(-1);
+              }}
+            >
+              <span aria-hidden="true">‹</span>
+            </button>
+          )}
+          <figure className="gallery-figure" onClick={(event) => event.stopPropagation()}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={openPhoto.url} alt={openPhoto.description ?? ""} />
+            <figcaption>
+              {openPhoto.description && <span>{openPhoto.description}</span>}
+              <span className="gallery-count">
+                {openIndex + 1} of {photos.length}
+              </span>
+            </figcaption>
+          </figure>
+          {photos.length > 1 && (
+            <button
+              type="button"
+              className="gallery-nav gallery-next"
+              aria-label="Next photo"
+              onClick={(event) => {
+                event.stopPropagation();
+                step(1);
+              }}
+            >
+              <span aria-hidden="true">›</span>
+            </button>
+          )}
         </div>
       )}
     </div>

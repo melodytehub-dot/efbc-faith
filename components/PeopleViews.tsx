@@ -167,7 +167,8 @@ export function LeadershipView() {
   return (
     <div className="staff-page">
       <header className="staff-hero">
-        <h1 className="staff-eyebrow">Leadership</h1>
+        <p className="staff-eyebrow">Our church family</p>
+        <h1 className="staff-title">Leadership</h1>
         <div className="filter-row">
           <FilterPicker label="Term" value={term} options={TERMS.map((t) => ({ value: t, label: t }))} onChange={setTerm} />
           <FilterPicker label="Position" value={position} options={positionOptions(everyone)} onChange={setPosition} />

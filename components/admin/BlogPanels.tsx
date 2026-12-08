@@ -302,7 +302,7 @@ export function MembershipPanel({ onExpired }: PanelProps) {
             const a = item.answers;
             const open = openId === item.id;
             const details: [string, string | null][] = [
-              ["Date of birth", a.dateOfBirth],
+              ["Date of birth", a.dateOfBirth && formatDay(a.dateOfBirth)],
               ["Home phone", a.homePhone],
               ["Work phone", a.workPhone],
               ["Cell phone", a.cellPhone],
@@ -311,7 +311,7 @@ export function MembershipPanel({ onExpired }: PanelProps) {
               ["Occupation", a.occupation],
               ["Marital status", a.maritalStatus],
               ["Church previously attended", a.previousChurch],
-              ["Baptized on", a.baptismDate],
+              ["Baptized on", a.baptismDate && formatDay(a.baptismDate)],
               ["Wishes to be baptized", a.baptismDate ? null : a.wishToBeBaptized === "yes" ? "Yes" : a.wishToBeBaptized === "no" ? "No" : null],
               ["Would like to serve", a.serveInterests],
               ["Signed on", formatDay(a.signedOn)],

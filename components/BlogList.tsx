@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
 import { api } from "@/lib/api";
-import { formatCompactDate, formatDay } from "@/lib/format";
+import { formatCompactDate } from "@/lib/format";
 
 export type PublicPost = {
   slug: string;
@@ -65,14 +65,14 @@ export function BlogList({ preview = false }: { preview?: boolean }) {
               <img src={post.coverUrl ?? "/images/hero-sunrise.jpg"} alt="" loading="lazy" />
               {post.publishedAt && !preview && (
                 <time className="blog-date" dateTime={post.publishedAt}>
-                  {formatDay(post.publishedAt)}
+                  {formatCompactDate(post.publishedAt)}
                 </time>
               )}
             </div>
             <div className="blog-body-text">
               <p className="blog-meta">
-                {post.publishedAt && <span>{preview ? formatCompactDate(post.publishedAt) : formatDay(post.publishedAt)}</span>}
-                {post.publishedAt && <span aria-hidden="true">·</span>}
+                {preview && post.publishedAt && <span>{formatCompactDate(post.publishedAt)}</span>}
+                {preview && post.publishedAt && <span aria-hidden="true">·</span>}
                 <span>{readingMinutes(post.body)} min read</span>
               </p>
               <h3>{post.title}</h3>

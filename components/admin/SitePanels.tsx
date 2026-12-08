@@ -140,11 +140,12 @@ export function PrayersPanel({ onExpired }: PanelProps) {
             <li key={item.id} className="card admin-row">
               <div className="admin-row-main">
                 <span className="fine">
-                  {item.topic} · {statusLabel[item.status]} · {formatWhen(item.submittedAt)}
+                  {item.topic} · {formatWhen(item.submittedAt)}
                 </span>
                 <strong>{item.name || "No name given"}</strong>
                 <p style={{ whiteSpace: "pre-wrap" }}>{item.request}</p>
               </div>
+              <span className={`pill ${item.status === "approved" ? "" : "pill-muted"}`}>{statusLabel[item.status]}</span>
               <div className="admin-row-actions">
                 {item.status !== "approved" && (
                   <button type="button" className="btn btn-primary btn-sm" disabled={busyId === item.id} onClick={() => setStatus(item, "approved")}>
