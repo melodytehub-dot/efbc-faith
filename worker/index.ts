@@ -384,6 +384,13 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    // One canonical host: send the bare domain to www so the site has a single address.
+    if (url.hostname === "efbcusa.com") {
+      const target = new URL(request.url);
+      target.protocol = "https:";
+      target.hostname = "www.efbcusa.com";
+      return Response.redirect(target.toString(), 301);
+    }
     if (!url.pathname.startsWith("/api/")) {
       const response = await env.ASSETS.fetch(request);
       // Article pages are written at runtime, so every article URL shares one prerendered shell.

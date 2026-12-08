@@ -9,7 +9,7 @@ import Template from "./template";
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://efbcusa.com"),
+  metadataBase: new URL("https://www.efbcusa.com"),
   title: {
     default: `${church.name} | Star City, Arkansas`,
     template: `%s | ${church.name}`,
