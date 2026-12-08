@@ -11,3 +11,6 @@ shots/
 # Wrangler local state and dev secrets
 .wrangler/
 .dev.vars
+
+# Local build helper for drives where readlink is unavailable (see .build-shim.cjs)
+.build-shim.cjs

@@ -1,9 +1,10 @@
 /// <reference types="@cloudflare/workers-types" />
 
+import { acknowledgeMembership, notifyMembership } from "./email";
 import { fail, json, readJson, str, type Env, type Json } from "./shared";
 
-// Membership applications from the website form (see app/membership). Answers are stored
-// for the admin dashboard. Email delivery is not connected yet.
+// Membership applications from the website form (see app/membership). Answers are stored for
+// the admin dashboard and emailed to the church.
 
 export const MARITAL_STATUSES = ["Single", "Married", "Divorced", "Widowed", "Remarried"] as const;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -122,11 +123,32 @@ export async function submitMembership(request: Request, env: Env): Promise<Resp
   const parsed = body ? parseApplication(body) : { error: "Something went wrong with that request." };
   if (!parsed.value) return fail(parsed.error);
   const v = parsed.value;
+  const submittedAt = new Date().toISOString();
   await env.DB.prepare(
     "INSERT INTO membership_applications (id, full_name, email, answers, submitted_at) VALUES (?, ?, ?, ?, ?)",
   )
-    .bind(crypto.randomUUID(), v.fullName, v.email, JSON.stringify(v), new Date().toISOString())
+    .bind(crypto.randomUUID(), v.fullName, v.email, JSON.stringify(v), submittedAt)
     .run();
+  await Promise.all([
+    notifyMembership(env, {
+      fullName: v.fullName,
+      email: v.email,
+      homePhone: v.homePhone,
+      cellPhone: v.cellPhone,
+      address: v.address,
+      city: v.city,
+      postalCode: v.postalCode,
+      dateOfBirth: v.dateOfBirth,
+      maritalStatus: v.maritalStatus,
+      occupation: v.occupation,
+      baptismDate: v.baptismDate,
+      wishToBeBaptized: v.wishToBeBaptized,
+      serveInterests: v.serveInterests,
+      testimony: v.testimony,
+      submittedAt,
+    }),
+    v.email ? acknowledgeMembership(env, { fullName: v.fullName, email: v.email }) : Promise.resolve(),
+  ]);
   return json({ ok: true }, 201);
 }
 

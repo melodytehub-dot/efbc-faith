@@ -1,8 +1,10 @@
 /// <reference types="@cloudflare/workers-types" />
 
+import { notifyPrayerRequest } from "./email";
 import { fail, json, readJson, str, type Env } from "./shared";
 
-// Prayer requests. Visitors submit them; a staff member approves each one before it is posted publicly.
+// Prayer requests. Visitors submit them; the church is notified and a staff member approves
+// each one before it is posted publicly.
 
 export const PRAYER_TOPICS = [
   "Personal",
@@ -24,11 +26,13 @@ export async function submitPrayerRequest(request: Request, env: Env): Promise<R
   if (!topic || !(PRAYER_TOPICS as readonly string[]).includes(topic)) return fail("Choose a topic for your request.");
   if (!text || text.length < 10) return fail("Write your prayer request (at least 10 characters).");
   if (name === null) return fail("Please check the name.");
+  const submittedAt = new Date().toISOString();
   await env.DB.prepare(
     "INSERT INTO prayer_requests (id, topic, request, requester_name, status, submitted_at) VALUES (?, ?, ?, ?, 'pending', ?)",
   )
-    .bind(crypto.randomUUID(), topic, text, name || null, new Date().toISOString())
+    .bind(crypto.randomUUID(), topic, text, name || null, submittedAt)
     .run();
+  await notifyPrayerRequest(env, { topic, text, name: name || null, submittedAt });
   return json({ ok: true }, 201);
 }
 

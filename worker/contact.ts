@@ -1,8 +1,9 @@
 /// <reference types="@cloudflare/workers-types" />
 
+import { acknowledgeContact, notifyContact } from "./email";
 import { fail, json, readJson, str, type Env } from "./shared";
 
-// Messages from the contact form. Email delivery is not connected yet; messages are read in the dashboard.
+// Messages from the contact form. Each message is saved for the dashboard and emailed to the church.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -16,11 +17,16 @@ export async function submitContact(request: Request, env: Env): Promise<Respons
   if (!EMAIL_RE.test(email)) return fail("Enter a valid email address.");
   if (phone === null) return fail("Please check the phone number.");
   if (!message) return fail("Please write a message (up to 2,000 characters).");
+  const submittedAt = new Date().toISOString();
   await env.DB.prepare(
     "INSERT INTO contact_messages (id, name, email, phone, message, submitted_at) VALUES (?, ?, ?, ?, ?, ?)",
   )
-    .bind(crypto.randomUUID(), name, email, phone || null, message, new Date().toISOString())
+    .bind(crypto.randomUUID(), name, email, phone || null, message, submittedAt)
     .run();
+  await Promise.all([
+    notifyContact(env, { name, email, phone: phone || null, text: message, submittedAt }),
+    acknowledgeContact(env, { name, email }),
+  ]);
   return json({ ok: true }, 201);
 }
 

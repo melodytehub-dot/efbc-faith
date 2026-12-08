@@ -7,6 +7,10 @@ export interface Env {
   SESSION_SECRET?: string;
   // Only used once, to create the owner account when no staff accounts exist yet.
   ADMIN_PASSWORD?: string;
+  // Resend sender configuration for the website forms.
+  RESEND_API_KEY?: string;
+  MAIL_FROM?: string;
+  MAIL_TO?: string;
 }
 
 export type Json = Record<string, unknown>;
