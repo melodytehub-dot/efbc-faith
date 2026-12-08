@@ -300,11 +300,12 @@ export function QuizResultsPanel({ onExpired }: PanelProps) {
 
 // ---------- Gallery ----------
 
-type GalleryItem = { id: string; url: string; album: string | null };
+type GalleryItem = { id: string; url: string; album: string | null; description: string | null; year: number | null };
 
 export function GalleryPanel({ onExpired }: PanelProps) {
   const [items, setItems] = useState<GalleryItem[] | null>(null);
   const [album, setAlbum] = useState("");
+  const [year, setYear] = useState(String(new Date().getFullYear()));
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -335,7 +336,7 @@ export function GalleryPanel({ onExpired }: PanelProps) {
         form.append("file", file);
         form.append("kind", "gallery");
         const uploaded = await api<{ key: string }>("/api/admin/media", { form });
-        await api("/api/admin/gallery", { body: { photoKey: uploaded.key, album: album.trim() } });
+        await api("/api/admin/gallery", { body: { photoKey: uploaded.key, album: album.trim(), year: Number(year) } });
         added += 1;
       }
       setNotice({ type: "ok", text: added === 1 ? "Photo added to the gallery." : `${added} photos added to the gallery.` });
@@ -344,20 +345,6 @@ export function GalleryPanel({ onExpired }: PanelProps) {
     } catch (err) {
       setNotice({ type: "error", text: `${added} of ${files.length} added. ${errorText(err, onExpired)}` });
       await load();
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function remove(item: GalleryItem) {
-    if (!window.confirm("Remove this photo from the gallery? This cannot be undone.")) return;
-    setBusy(true);
-    setNotice(null);
-    try {
-      await api(`/api/admin/gallery/${item.id}`, { method: "DELETE" });
-      await load();
-    } catch (err) {
-      setNotice({ type: "error", text: errorText(err, onExpired) });
     } finally {
       setBusy(false);
     }
@@ -402,7 +389,7 @@ export function GalleryPanel({ onExpired }: PanelProps) {
     <div className="admin-stack">
       <div className="admin-head">
         <h1 className="admin-title">Gallery</h1>
-        <p className="fine">Photos appear on the public gallery page in the order they were added. Leave the album blank to show a photo without an album name.</p>
+        <p className="fine">Photos appear on the public gallery page in the order they were added. Visitors can filter by year and album, and each photo can carry a short description.</p>
       </div>
 
       <NoticeBox notice={notice} />
@@ -425,6 +412,18 @@ export function GalleryPanel({ onExpired }: PanelProps) {
                 <option key={name} value={name} />
               ))}
             </datalist>
+          </div>
+          <div className="field">
+            <label htmlFor="gallery-year">Year</label>
+            <input
+              id="gallery-year"
+              type="number"
+              min={1900}
+              max={2100}
+              required
+              value={year}
+              onChange={(e) => setYear(e.target.value)}
+            />
           </div>
           <div className="field">
             <label htmlFor="gallery-files">Photos (JPG, PNG, or WebP, up to 8 MB each)</label>
@@ -503,18 +502,89 @@ export function GalleryPanel({ onExpired }: PanelProps) {
           </div>
           <ul className="admin-gallery-grid">
             {group.map((item) => (
-              <li key={item.id} className="card admin-gallery-item">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.url} alt="" loading="lazy" />
-                <button type="button" className="btn btn-ghost btn-sm btn-danger" disabled={busy} onClick={() => remove(item)}>
-                  Remove
-                </button>
-              </li>
+              <GalleryPhotoItem key={item.id} item={item} onChanged={load} onExpired={onExpired} />
             ))}
           </ul>
         </section>
       ))}
     </div>
+  );
+}
+
+function GalleryPhotoItem({ item, onChanged, onExpired }: { item: GalleryItem; onChanged: () => void; onExpired: () => void }) {
+  const [description, setDescription] = useState(item.description ?? "");
+  const [year, setYear] = useState(String(item.year ?? ""));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const changed = description !== (item.description ?? "") || year !== String(item.year ?? "");
+
+  async function save() {
+    setSaving(true);
+    setError("");
+    try {
+      await api(`/api/admin/gallery/${item.id}`, { method: "PATCH", body: { description, year: Number(year) } });
+      onChanged();
+    } catch (err) {
+      setError(errorText(err, onExpired));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function remove() {
+    if (!window.confirm("Remove this photo from the gallery? This cannot be undone.")) return;
+    setSaving(true);
+    setError("");
+    try {
+      await api(`/api/admin/gallery/${item.id}`, { method: "DELETE" });
+      onChanged();
+    } catch (err) {
+      setError(errorText(err, onExpired));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <li className="card admin-gallery-item">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={item.url} alt="" loading="lazy" />
+      <div className="field">
+        <label htmlFor={`photo-description-${item.id}`}>Description</label>
+        <input
+          id={`photo-description-${item.id}`}
+          maxLength={300}
+          value={description}
+          placeholder="Who, where, what"
+          onChange={(e) => setDescription(e.target.value)}
+        />
+      </div>
+      <div className="field">
+        <label htmlFor={`photo-year-${item.id}`}>Year</label>
+        <input
+          id={`photo-year-${item.id}`}
+          type="number"
+          min={1900}
+          max={2100}
+          value={year}
+          onChange={(e) => setYear(e.target.value)}
+        />
+      </div>
+      {error && (
+        <p className="fine" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="btn-row">
+        <button type="button" className="btn btn-primary btn-sm" disabled={saving || !changed || !year} onClick={save}>
+          {saving ? "Saving…" : "Save"}
+        </button>
+        <button type="button" className="btn btn-ghost btn-sm btn-danger" disabled={saving} onClick={remove}>
+          Remove
+        </button>
+      </div>
+    </li>
   );
 }
 
