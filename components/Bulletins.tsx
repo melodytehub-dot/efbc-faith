@@ -33,13 +33,20 @@ export function Bulletins() {
       {available.map((slot) => {
         const file = data![slot.key]!;
         return (
-          <a key={slot.key} className="card bulletin-card" href={file.url} download>
+          <a
+            key={slot.key}
+            className="card bulletin-card"
+            href={file.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open ${slot.label} PDF in a new tab`}
+          >
             <span className="bulletin-ic">
-              <Icon name="download" />
+              <Icon name="book" />
             </span>
             <span className="bulletin-text">
               <span className="bulletin-label">{slot.label}</span>
-              <span className="bulletin-action">Download PDF</span>
+              <span className="bulletin-action">Open PDF</span>
             </span>
           </a>
         );

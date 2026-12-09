@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Icon } from "@/components/Icon";
 import { church, aboutIntro, coreValues, leadership, mission, pastor, vision, verseOfTheDay } from "@/lib/church";
 
 export const metadata: Metadata = { title: "About" };
@@ -70,8 +71,14 @@ export default function AboutPage() {
             <h2 id="book-heading" style={{ marginTop: 12 }}>Dongral i Kuli Phur Pa Diary</h2>
             <p style={{ marginTop: 8, color: "var(--muted)" }}>PDF, 153 pages</p>
           </div>
-          <a className="btn btn-primary" href="/books/dongral-i-kuli-phur-pa-diary.pdf" download>
-            Download PDF
+          <a
+            className="btn btn-primary"
+            href="/books/dongral-i-kuli-phur-pa-diary.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open Dongral i Kuli Phur Pa Diary PDF in a new tab"
+          >
+            <Icon name="book" /> Open PDF
           </a>
         </div>
       </section>
