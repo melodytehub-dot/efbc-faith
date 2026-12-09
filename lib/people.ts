@@ -6,6 +6,7 @@ export type Leader = PhotoFields & {
   id: string;
   name: string;
   role: string | null;
+  email: string | null;
   phone: string | null;
   description: string | null;
 };

@@ -11,6 +11,7 @@ type LeaderRow = {
   ministry_id: string;
   name: string;
   role: string | null;
+  email: string | null;
   phone: string | null;
   description: string | null;
   photo_key: string | null;
@@ -22,6 +23,7 @@ type PastorSetting = { name: string; title: string | null; bio: string | null; p
 type Parsed<T> = { ok: true; value: T; error?: undefined } | { ok: false; error: string; value?: undefined };
 
 const ID_RE = /^[0-9a-f-]{36}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SAVE_ERROR = "Something went wrong with that change. Please try again.";
 
 const photoUrl = (key: string | null) => (key ? `/api/media/${key}` : null);
@@ -31,6 +33,7 @@ function toLeader(row: LeaderRow) {
     id: row.id,
     name: row.name,
     role: row.role,
+    email: row.email,
     phone: row.phone,
     description: row.description,
     photoKey: row.photo_key,
@@ -171,12 +174,14 @@ async function saveLeader(request: Request, env: Env, id: string | null): Promis
   if (!body) return fail(SAVE_ERROR);
   const name = text(body, "name", 120, "a name", true);
   const role = text(body, "role", 120, "the role");
+  const email = text(body, "email", 254, "the email address");
   const phone = text(body, "phone", 40, "the phone number");
   const description = text(body, "description", 600, "the description");
   const photoKey = photo(body);
   const ministryId = typeof body.ministryId === "string" ? body.ministryId : "";
-  for (const result of [name, role, phone, description, photoKey]) if (!result.ok) return fail(result.error);
-  if (!name.ok || !role.ok || !phone.ok || !description.ok || !photoKey.ok) return fail(SAVE_ERROR);
+  for (const result of [name, role, email, phone, description, photoKey]) if (!result.ok) return fail(result.error);
+  if (!name.ok || !role.ok || !email.ok || !phone.ok || !description.ok || !photoKey.ok) return fail(SAVE_ERROR);
+  if (email.value && !EMAIL_RE.test(email.value)) return fail("Enter a valid email address.");
   if (!ID_RE.test(ministryId)) return fail("Choose a ministry for this leader.");
   const ministry = await env.DB.prepare("SELECT id FROM ministries WHERE id = ?").bind(ministryId).first();
   if (!ministry) return fail("Choose a ministry for this leader.");
@@ -190,9 +195,9 @@ async function saveLeader(request: Request, env: Env, id: string | null): Promis
       .bind(ministryId)
       .first<{ next: number }>();
     await env.DB.prepare(
-      "INSERT INTO leaders (id, ministry_id, name, role, phone, description, photo_key, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO leaders (id, ministry_id, name, role, email, phone, description, photo_key, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
-      .bind(newId, ministryId, name.value, role.value, phone.value, description.value, photoKey.value, sortRow?.next ?? 1, now, now)
+      .bind(newId, ministryId, name.value, role.value, email.value, phone.value, description.value, photoKey.value, sortRow?.next ?? 1, now, now)
       .run();
     return json({ ok: true, id: newId }, 201);
   }
@@ -200,9 +205,9 @@ async function saveLeader(request: Request, env: Env, id: string | null): Promis
   const existing = await env.DB.prepare("SELECT * FROM leaders WHERE id = ?").bind(id).first<LeaderRow>();
   if (!existing) return fail("That leader could not be found.", 404);
   await env.DB.prepare(
-    "UPDATE leaders SET ministry_id = ?, name = ?, role = ?, phone = ?, description = ?, photo_key = ?, updated_at = ? WHERE id = ?",
+    "UPDATE leaders SET ministry_id = ?, name = ?, role = ?, email = ?, phone = ?, description = ?, photo_key = ?, updated_at = ? WHERE id = ?",
   )
-    .bind(ministryId, name.value, role.value, phone.value, description.value, photoKey.value, now, id)
+    .bind(ministryId, name.value, role.value, email.value, phone.value, description.value, photoKey.value, now, id)
     .run();
   await removePhoto(env, existing.photo_key, photoKey.value);
   return json({ ok: true, id });

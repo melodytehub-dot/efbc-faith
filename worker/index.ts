@@ -399,6 +399,17 @@ export default {
         shell.pathname = "/blog/_/";
         return env.ASSETS.fetch(new Request(shell, request));
       }
+      // Ministry groups and member profiles are managed at runtime for the same reason.
+      if (response.status === 404 && /^\/ministries\/[^/]+\/[^/]+\/$/.test(url.pathname) && url.pathname !== "/ministries/_/_/") {
+        const shell = new URL(url);
+        shell.pathname = "/ministries/_/_/";
+        return env.ASSETS.fetch(new Request(shell, request));
+      }
+      if (response.status === 404 && /^\/ministries\/[^/]+\/$/.test(url.pathname) && url.pathname !== "/ministries/_/") {
+        const shell = new URL(url);
+        shell.pathname = "/ministries/_/";
+        return env.ASSETS.fetch(new Request(shell, request));
+      }
       return response;
     }
     try {

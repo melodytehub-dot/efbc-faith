@@ -199,6 +199,7 @@ type LeaderDraft = {
   ministryId: string;
   name: string;
   role: string;
+  email: string;
   phone: string;
   description: string;
   file: File | null;
@@ -224,8 +225,8 @@ export function MinistriesPanel({ onExpired }: PanelProps) {
     setLeaderId(leader?.id ?? null);
     setLeaderDraft(
       leader
-        ? { ministryId, name: leader.name, role: leader.role ?? "", phone: leader.phone ?? "", description: leader.description ?? "", file: null, photoKey: leader.photoKey, photoUrl: leader.photoUrl }
-        : { ministryId, name: "", role: "", phone: "", description: "", file: null, photoKey: null, photoUrl: null },
+        ? { ministryId, name: leader.name, role: leader.role ?? "", email: leader.email ?? "", phone: leader.phone ?? "", description: leader.description ?? "", file: null, photoKey: leader.photoKey, photoUrl: leader.photoUrl }
+        : { ministryId, name: "", role: "", email: "", phone: "", description: "", file: null, photoKey: null, photoUrl: null },
     );
   }
 
@@ -251,6 +252,7 @@ export function MinistriesPanel({ onExpired }: PanelProps) {
           ministryId: draft.ministryId,
           name: draft.name,
           role: draft.role,
+          email: draft.email,
           phone: draft.phone,
           description: draft.description,
           photoKey: key,
@@ -394,11 +396,16 @@ export function MinistriesPanel({ onExpired }: PanelProps) {
                   <input id={`ld-role-${m.id}`} maxLength={120} value={leaderDraft.role} onChange={(e) => setLeaderDraft({ ...leaderDraft, role: e.target.value })} />
                 </div>
                 <div className="field">
+                  <label htmlFor={`ld-email-${m.id}`}>Email (optional)</label>
+                  <input id={`ld-email-${m.id}`} type="email" maxLength={254} value={leaderDraft.email} onChange={(e) => setLeaderDraft({ ...leaderDraft, email: e.target.value })} />
+                  <span className="fine">Shown on this person&apos;s profile page.</span>
+                </div>
+                <div className="field">
                   <label htmlFor={`ld-phone-${m.id}`}>Phone (optional)</label>
                   <input id={`ld-phone-${m.id}`} type="tel" maxLength={40} value={leaderDraft.phone} onChange={(e) => setLeaderDraft({ ...leaderDraft, phone: e.target.value })} />
                 </div>
                 <div className="field">
-                  <label htmlFor={`ld-desc-${m.id}`}>About (optional)</label>
+                  <label htmlFor={`ld-desc-${m.id}`}>Short bio (optional)</label>
                   <textarea id={`ld-desc-${m.id}`} rows={3} maxLength={600} value={leaderDraft.description} onChange={(e) => setLeaderDraft({ ...leaderDraft, description: e.target.value })} />
                 </div>
                 <PhotoField
