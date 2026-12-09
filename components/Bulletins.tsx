@@ -39,7 +39,9 @@ export function Bulletins() {
             href={file.url}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Open ${slot.label} PDF in a new tab`}
+            data-pdf
+            data-pdf-title={slot.label}
+            aria-label={`Open ${slot.label} PDF`}
           >
             <span className="bulletin-ic">
               <Icon name="book" />

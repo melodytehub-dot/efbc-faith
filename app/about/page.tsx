@@ -76,7 +76,9 @@ export default function AboutPage() {
             href="/books/dongral-i-kuli-phur-pa-diary.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Open Dongral i Kuli Phur Pa Diary PDF in a new tab"
+            data-pdf
+            data-pdf-title="Dongral i Kuli Phur Pa Diary"
+            aria-label="Open Dongral i Kuli Phur Pa Diary PDF"
           >
             <Icon name="book" /> Open PDF
           </a>

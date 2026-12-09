@@ -3,6 +3,7 @@ import { Figtree } from "next/font/google";
 import "./globals.css";
 import { SiteFooter, SiteHeader, TabBar } from "@/components/SiteChrome";
 import { Announcement } from "@/components/Announcement";
+import { PdfViewer } from "@/components/PdfViewer";
 import { church } from "@/lib/church";
 import Template from "./template";
 
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <SiteFooter />
         <TabBar />
+        <PdfViewer />
       </body>
     </html>
   );

@@ -1205,3 +1205,38 @@ input[type="file"]::file-selector-button:hover { background: var(--surface); bor
   .give-layout { grid-template-columns: minmax(0, 1fr) minmax(330px, 400px); }
   .give-jump { display: none; }
 }
+
+/* Full-screen PDF reader */
+.pdf-overlay {
+  position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column;
+  height: 100vh; height: 100dvh; background: #0a0e14;
+}
+.pdf-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none;
+  padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top));
+  padding-left: calc(12px + env(safe-area-inset-left)); padding-right: calc(12px + env(safe-area-inset-right));
+  border-bottom: 1px solid var(--line); background: #0b1017;
+}
+.pdf-bar-title {
+  display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0;
+  font-size: 0.92rem; font-weight: 700; color: var(--text);
+}
+.pdf-bar-title .ic { width: 20px; height: 20px; flex: none; color: var(--accent-hi); }
+.pdf-bar-title span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdf-bar-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.pdf-open {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px;
+  border-radius: 999px; color: var(--accent-hi); font-size: 0.8rem; font-weight: 700; text-decoration: none;
+}
+.pdf-open:hover { background: var(--surface-2); }
+.pdf-open:focus-visible, .pdf-close:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+.pdf-close {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer;
+}
+.pdf-close:hover { background: var(--surface-2); }
+.pdf-close .ic { width: 20px; height: 20px; }
+.pdf-frame { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: #fff; }
+@media (max-width: 480px) {
+  .pdf-open { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; line-height: 44px; }
+}
