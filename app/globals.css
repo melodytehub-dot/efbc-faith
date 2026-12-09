@@ -1237,6 +1237,6 @@ input[type="file"]::file-selector-button:hover { background: var(--surface); bor
 .pdf-close:hover { background: var(--surface-2); }
 .pdf-close .ic { width: 20px; height: 20px; }
 .pdf-frame { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: #fff; }
-@media (max-width: 480px) {
-  .pdf-open { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; line-height: 44px; }
+@media (max-width: 560px) {
+  .pdf-open { display: none; }
 }
