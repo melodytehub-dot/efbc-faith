@@ -5,6 +5,7 @@ import { EventsList } from "@/components/EventsList";
 import { Greeting } from "@/components/Greeting";
 import { Icon, type IconName } from "@/components/Icon";
 import { HomeHeadline } from "@/components/SiteText";
+import { WeeklyServices } from "@/components/WeeklyServices";
 import { church, verseOfTheDay } from "@/lib/church";
 
 // Cross-fades every 7 seconds in the hero (see .hero-slides in globals.css).
@@ -22,13 +23,6 @@ const tiles: { href: string; label: string; sub: string; icon: IconName; live?: 
   { href: "/ministries", label: "Ministries", sub: "Groups and their leaders", icon: "community" },
   { href: "/live", label: "Live stream", sub: "Watch on YouTube", icon: "live", live: true },
   { href: "/more", label: "More", sub: "Hymns, events, giving", icon: "more" },
-];
-
-const weeklyServices = [
-  { name: "Sunday Service", schedule: "Sunday, 12:00–2:00 PM" },
-  { name: "Church Prayer", schedule: "Tuesday, 5:00 PM" },
-  { name: "Women’s Ministry Prayer", schedule: "Wednesday, 5:00 PM" },
-  { name: "E & M Worship Service", schedule: "Thursday, 5:00 PM" },
 ];
 
 export default function Home() {
@@ -91,15 +85,7 @@ export default function Home() {
           </div>
         </div>
         <div className="card home-service-card">
-          <p className="fine">All times are Central Time.</p>
-          <dl className="home-services">
-            {weeklyServices.map((service) => (
-              <div key={service.name}>
-                <dt>{service.name}</dt>
-                <dd>{service.schedule}</dd>
-              </div>
-            ))}
-          </dl>
+          <WeeklyServices />
         </div>
         <Bulletins />
       </section>

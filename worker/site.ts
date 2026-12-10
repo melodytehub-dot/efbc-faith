@@ -14,9 +14,17 @@ export type SiteCopy = {
   footerMessage?: string;
 };
 
+export type ServiceTime = {
+  id: string;
+  name: string;
+  day: string;
+  time: string;
+};
+
 type SiteSetting = {
   logo?: { key: string; name: string; updatedAt: string } | null;
   copy?: SiteCopy;
+  services?: ServiceTime[] | null;
 };
 
 async function readSite(env: Env): Promise<SiteSetting> {
@@ -28,6 +36,7 @@ function publicSite(setting: SiteSetting) {
     logoUrl: setting.logo ? `/api/media/${setting.logo.key}` : null,
     logoName: setting.logo?.name ?? null,
     copy: setting.copy ?? {},
+    services: setting.services ?? null,
   };
 }
 
@@ -85,6 +94,33 @@ export async function handleSiteAdmin(request: Request, env: Env, pathname: stri
     }
     const setting = await readSite(env);
     const next: SiteSetting = { ...setting, copy };
+    await setSetting(env.DB, "site", next);
+    return json(publicSite(next));
+  }
+
+  if (pathname === "/api/admin/site/services" && method === "PUT") {
+    const body = await readJson(request);
+    if (!body || !Array.isArray(body.services)) return fail("Something went wrong with that request.");
+    if (body.services.length > 20) return fail("Keep the weekly schedule to 20 services or fewer.");
+
+    const services: ServiceTime[] = [];
+    const ids = new Set<string>();
+    for (const raw of body.services) {
+      if (!raw || typeof raw !== "object") return fail("Something went wrong with that request.");
+      const item = raw as Record<string, unknown>;
+      const name = str(item.name, 80);
+      const day = str(item.day ?? "", 40);
+      const time = str(item.time ?? "", 60);
+      if (name === null || day === null || time === null) return fail("One of the service entries is too long.");
+      if (!name) return fail("Add a name for each service.");
+      let id = str(item.id, 64) || "";
+      if (!/^[A-Za-z0-9_-]+$/.test(id) || ids.has(id)) id = crypto.randomUUID();
+      ids.add(id);
+      services.push({ id, name, day, time });
+    }
+
+    const setting = await readSite(env);
+    const next: SiteSetting = { ...setting, services };
     await setSetting(env.DB, "site", next);
     return json(publicSite(next));
   }

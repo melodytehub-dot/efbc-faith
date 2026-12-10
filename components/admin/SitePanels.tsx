@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { formatWhen } from "@/lib/format";
-import type { SiteSettings } from "@/lib/site";
+import { defaultServices, type ServiceTime, type SiteSettings } from "@/lib/site";
 import { errorText, NoticeBox, type Notice, type PanelProps } from "./AdminPanels";
 
 // ---------- Contact messages ----------
@@ -911,6 +911,189 @@ export function BrandingPanel({ onExpired }: PanelProps) {
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+// ---------- Weekly service times ----------
+
+export function ServiceTimesPanel({ onExpired }: PanelProps) {
+  const [rows, setRows] = useState<ServiceTime[]>(defaultServices);
+  const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  const load = useCallback(
+    () =>
+      api<SiteSettings>("/api/admin/site")
+        .then((data) => {
+          setRows(data.services ?? defaultServices());
+          setLoaded(true);
+        })
+        .catch((err) => setNotice({ type: "error", text: errorText(err, onExpired) })),
+    [onExpired],
+  );
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  function update(id: string, field: "name" | "day" | "time", value: string) {
+    setRows((current) => current.map((row) => (row.id === id ? { ...row, [field]: value } : row)));
+  }
+
+  function move(index: number, direction: -1 | 1) {
+    setRows((current) => {
+      const target = index + direction;
+      if (target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
+
+  function add() {
+    setNotice(null);
+    setRows((current) => [...current, { id: crypto.randomUUID(), name: "", day: "", time: "" }]);
+  }
+
+  function remove(id: string) {
+    setNotice(null);
+    setRows((current) => current.filter((row) => row.id !== id));
+  }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setNotice(null);
+    try {
+      const services = rows.map((row) => ({
+        id: row.id,
+        name: row.name.trim(),
+        day: row.day.trim(),
+        time: row.time.trim(),
+      }));
+      const saved = await api<SiteSettings>("/api/admin/site/services", { method: "PUT", body: { services } });
+      setRows(saved.services ?? []);
+      setNotice({ type: "ok", text: "Service times saved." });
+    } catch (err) {
+      setNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const needsName = rows.some((row) => !row.name.trim());
+
+  return (
+    <div className="admin-stack">
+      <div className="admin-head">
+        <h1 className="admin-title">Service times</h1>
+        <p className="fine">
+          These times appear in the weekly service schedule on the home page. Update them when the clocks change, or add another service at any
+          time. Use Move up and Move down to set the order.
+        </p>
+      </div>
+
+      <NoticeBox notice={notice} />
+
+      {!loaded && !notice && <p className="fine">Loading service times…</p>}
+      {!loaded && notice && (
+        <div className="btn-row">
+          <button type="button" className="btn btn-ghost" onClick={load}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {loaded && (
+        <form className="admin-stack" onSubmit={save}>
+          {rows.length === 0 && (
+            <div className="empty">
+              <h3>No services listed</h3>
+              <p>Add a service to show it on the home page.</p>
+            </div>
+          )}
+
+          <div className="admin-service-list">
+            {rows.map((row, index) => (
+              <div key={row.id} className="card admin-service-row">
+                <div className="admin-service-fields">
+                  <div className="field">
+                    <label htmlFor={`service-name-${row.id}`}>Service name</label>
+                    <input
+                      id={`service-name-${row.id}`}
+                      maxLength={80}
+                      placeholder="Sunday Service"
+                      value={row.name}
+                      onChange={(e) => update(row.id, "name", e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor={`service-day-${row.id}`}>Day</label>
+                    <input
+                      id={`service-day-${row.id}`}
+                      maxLength={40}
+                      placeholder="Sunday"
+                      value={row.day}
+                      onChange={(e) => update(row.id, "day", e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor={`service-time-${row.id}`}>Time</label>
+                    <input
+                      id={`service-time-${row.id}`}
+                      maxLength={60}
+                      placeholder="12:00–2:00 PM"
+                      value={row.time}
+                      onChange={(e) => update(row.id, "time", e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="btn-row">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    disabled={busy || index === 0}
+                    aria-label={`Move ${row.name || "service"} up`}
+                    onClick={() => move(index, -1)}
+                  >
+                    Move up
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    disabled={busy || index === rows.length - 1}
+                    aria-label={`Move ${row.name || "service"} down`}
+                    onClick={() => move(index, 1)}
+                  >
+                    Move down
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm btn-danger"
+                    disabled={busy}
+                    aria-label={`Remove ${row.name || "service"}`}
+                    onClick={() => remove(row.id)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="btn-row">
+            <button type="button" className="btn btn-ghost" disabled={busy || rows.length >= 20} onClick={add}>
+              Add service
+            </button>
+            <button type="submit" className="btn btn-primary" disabled={busy || !loaded || needsName}>
+              {busy ? "Saving…" : "Save service times"}
+            </button>
+          </div>
+          {needsName && <p className="fine">Give each service a name before saving.</p>}
+        </form>
+      )}
     </div>
   );
 }
