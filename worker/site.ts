@@ -21,8 +21,11 @@ export type ServiceTime = {
   time: string;
 };
 
+type BrandImage = { key: string; name: string; updatedAt: string };
+
 type SiteSetting = {
-  logo?: { key: string; name: string; updatedAt: string } | null;
+  logo?: BrandImage | null;
+  footerLogo?: BrandImage | null;
   copy?: SiteCopy;
   services?: ServiceTime[] | null;
 };
@@ -35,6 +38,7 @@ function publicSite(setting: SiteSetting) {
   return {
     logoUrl: setting.logo ? `/api/media/${setting.logo.key}` : null,
     logoName: setting.logo?.name ?? null,
+    footerLogoUrl: setting.footerLogo ? `/api/media/${setting.footerLogo.key}` : null,
     copy: setting.copy ?? {},
     services: setting.services ?? null,
   };
@@ -44,37 +48,57 @@ export async function getPublicSite(env: Env): Promise<Response> {
   return json(publicSite(await readSite(env)));
 }
 
+type BrandSlot = "logo" | "footerLogo";
+
+async function uploadBrand(request: Request, env: Env, slot: BrandSlot) {
+  const form = await request.formData().catch(() => null);
+  const file = form?.get("file");
+  if (!(file instanceof File)) return fail(slot === "logo" ? "Choose a logo to upload." : "Choose a footer logo to upload.");
+  const ext = IMAGE_TYPES[file.type];
+  if (!ext) return fail("Please upload a JPG, PNG, or WebP image.");
+  if (file.size > MAX_UPLOAD_BYTES) return fail("That image is larger than 8 MB. Please choose a smaller one.");
+  const setting = await readSite(env);
+  const key = `brand/${crypto.randomUUID()}.${ext}`;
+  await env.MEDIA.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
+  const next: SiteSetting = {
+    ...setting,
+    [slot]: { key, name: str(file.name, 120) || "logo", updatedAt: new Date().toISOString() },
+  };
+  await setSetting(env.DB, "site", next);
+  const previous = setting[slot];
+  if (previous) await env.MEDIA.delete(previous.key);
+  return json(publicSite(next), 201);
+}
+
+async function removeBrand(env: Env, slot: BrandSlot) {
+  const setting = await readSite(env);
+  const current = setting[slot];
+  if (!current) return json(publicSite(setting));
+  const next: SiteSetting = { ...setting, [slot]: null };
+  await setSetting(env.DB, "site", next);
+  await env.MEDIA.delete(current.key);
+  return json(publicSite(next));
+}
+
 export async function handleSiteAdmin(request: Request, env: Env, pathname: string, method: string) {
   if (pathname === "/api/admin/site" && method === "GET") {
     return json(publicSite(await readSite(env)));
   }
 
   if (pathname === "/api/admin/site/logo" && method === "POST") {
-    const form = await request.formData().catch(() => null);
-    const file = form?.get("file");
-    if (!(file instanceof File)) return fail("Choose a logo to upload.");
-    const ext = IMAGE_TYPES[file.type];
-    if (!ext) return fail("Please upload a JPG, PNG, or WebP image.");
-    if (file.size > MAX_UPLOAD_BYTES) return fail("That image is larger than 8 MB. Please choose a smaller one.");
-    const setting = await readSite(env);
-    const key = `brand/${crypto.randomUUID()}.${ext}`;
-    await env.MEDIA.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
-    const next: SiteSetting = {
-      ...setting,
-      logo: { key, name: str(file.name, 120) || "logo", updatedAt: new Date().toISOString() },
-    };
-    await setSetting(env.DB, "site", next);
-    if (setting.logo) await env.MEDIA.delete(setting.logo.key);
-    return json(publicSite(next), 201);
+    return uploadBrand(request, env, "logo");
   }
 
   if (pathname === "/api/admin/site/logo" && method === "DELETE") {
-    const setting = await readSite(env);
-    if (setting.logo) {
-      await setSetting(env.DB, "site", { ...setting, logo: null });
-      await env.MEDIA.delete(setting.logo.key);
-    }
-    return json(publicSite({ ...setting, logo: null }));
+    return removeBrand(env, "logo");
+  }
+
+  if (pathname === "/api/admin/site/footer-logo" && method === "POST") {
+    return uploadBrand(request, env, "footerLogo");
+  }
+
+  if (pathname === "/api/admin/site/footer-logo" && method === "DELETE") {
+    return removeBrand(env, "footerLogo");
   }
 
   if (pathname === "/api/admin/site/copy" && method === "PUT") {

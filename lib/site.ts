@@ -17,6 +17,7 @@ export type ServiceTime = {
 export type SiteSettings = {
   logoUrl: string | null;
   logoName: string | null;
+  footerLogoUrl: string | null;
   copy: SiteCopy;
   services: ServiceTime[] | null;
 };
@@ -37,7 +38,7 @@ let pending: Promise<SiteSettings> | null = null;
 export function siteSettings(): Promise<SiteSettings> {
   pending ??= api<SiteSettings>("/api/site").catch(() => {
     pending = null;
-    return { logoUrl: null, logoName: null, copy: {}, services: null } satisfies SiteSettings;
+    return { logoUrl: null, logoName: null, footerLogoUrl: null, copy: {}, services: null } satisfies SiteSettings;
   });
   return pending;
 }

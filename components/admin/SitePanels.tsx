@@ -770,6 +770,8 @@ export function BrandingPanel({ onExpired }: PanelProps) {
   const [data, setData] = useState<SiteSettings | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [fileKey, setFileKey] = useState(0);
+  const [footerFile, setFooterFile] = useState<File | null>(null);
+  const [footerFileKey, setFooterFileKey] = useState(0);
   const [form, setForm] = useState({ headline: "", subline: "", footerTitle: "", footerMessage: "" });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -829,6 +831,41 @@ export function BrandingPanel({ onExpired }: PanelProps) {
     }
   }
 
+  async function uploadFooterLogo(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!footerFile) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const body = new FormData();
+      body.append("file", footerFile);
+      await api("/api/admin/site/footer-logo", { form: body });
+      setFooterFile(null);
+      setFooterFileKey((k) => k + 1);
+      setNotice({ type: "ok", text: "Footer logo updated." });
+      await load();
+    } catch (err) {
+      setNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeFooterLogo() {
+    if (!window.confirm("Go back to the footer logo that came with the site?")) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      await api("/api/admin/site/footer-logo", { method: "DELETE" });
+      setNotice({ type: "ok", text: "Footer logo removed." });
+      await load();
+    } catch (err) {
+      setNotice({ type: "error", text: errorText(err, onExpired) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function saveCopy(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -848,7 +885,7 @@ export function BrandingPanel({ onExpired }: PanelProps) {
     <div className="admin-stack">
       <div className="admin-head">
         <h1 className="admin-title">Logo and text</h1>
-        <p className="fine">The logo appears in the header and footer. Leave a text box empty to keep the wording built into the site.</p>
+        <p className="fine">The church logo appears in the header. The footer logo appears at the top of the footer. Leave a text box empty to keep the wording built into the site.</p>
       </div>
 
       <NoticeBox notice={notice} />
@@ -879,6 +916,38 @@ export function BrandingPanel({ onExpired }: PanelProps) {
             {data?.logoUrl && (
               <button type="button" className="btn btn-ghost btn-danger" disabled={busy} onClick={removeLogo}>
                 Remove logo
+              </button>
+            )}
+          </div>
+        </div>
+      </form>
+
+      <form className="card admin-card-body admin-form" onSubmit={uploadFooterLogo}>
+        <h3>Footer logo</h3>
+        {data?.footerLogoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="admin-logo-preview" src={data.footerLogoUrl} alt="Current footer logo" />
+        ) : (
+          <p className="fine">Using the footer logo that came with the site.</p>
+        )}
+        <div className="admin-form-grid">
+          <div className="field">
+            <label htmlFor="brand-footer-logo">Image (JPG, PNG, or WebP, up to 8 MB)</label>
+            <input
+              key={footerFileKey}
+              id="brand-footer-logo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => setFooterFile(e.target.files?.[0] ?? null)}
+            />
+          </div>
+          <div className="btn-row">
+            <button type="submit" className="btn btn-primary" disabled={busy || !footerFile}>
+              {busy ? "Uploading…" : "Upload footer logo"}
+            </button>
+            {data?.footerLogoUrl && (
+              <button type="button" className="btn btn-ghost btn-danger" disabled={busy} onClick={removeFooterLogo}>
+                Remove footer logo
               </button>
             )}
           </div>

@@ -115,6 +115,19 @@ function Logo({ size = "sm" }: { size?: "sm" | "lg" }) {
   );
 }
 
+function FooterLogo() {
+  const settings = useSiteSettings();
+  return (
+    <img
+      className="footer-logo"
+      src={settings?.footerLogoUrl || "/images/logo-footer.png"}
+      alt={church.name}
+      width={727}
+      height={309}
+    />
+  );
+}
+
 // Keeps a menu mounted long enough to play its close animation.
 function usePresence(open: boolean, ms = 170) {
   const [mounted, setMounted] = useState(open);
@@ -337,7 +350,7 @@ export function SiteFooter() {
   return (
     <footer className="footer">
       <div className="wrap">
-        <Logo size="lg" />
+        <FooterLogo />
         <FooterCopy
           title="A Sacred Place of Worship, Faith, Deep Connection."
           message="Reach out for prayer requests, service times, or general questions. You can contact us by phone or email, or stop by the church."
